@@ -67,7 +67,7 @@ body{margin:0}
 <canvas ref="{{ cvRef }}" aria-label="Dudullu İksa ve Zemin İyileştirme 3B Modeli" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab"></canvas>
 <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 13px Inter,Arial,sans-serif;color:#5A6572">{{ loadMsg }}</div></sc-if>
 <div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2">
-<a role="button" onClick="{{ startSim }}" aria-label="Simülasyonu Başlat" title="Simülasyonu Başlat" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"></path></svg></a>
+<a role="button" onClick="{{ startSim }}" aria-label="{{ playLbl }}" title="{{ playLbl }}" style="width:44px;height:44px;border-radius:50%;background:#FFFFFF;color:#1B1B1D;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ playIcon }}"></path></svg></a>
 <a role="button" onClick="{{ toggleSpin }}" aria-pressed="{{ spinOn }}" aria-label="Modeli 360 Derece Döndür" title="360° Döndür" style="width:44px;height:44px;border-radius:50%;background:{{ spinBg }};color:{{ spinFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></a>
 <a role="button" onClick="{{ zoomIn }}" aria-label="Yakınlaştır" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font:600 22px Inter,Arial,sans-serif">+</a>
 <a role="button" onClick="{{ zoomOut }}" aria-label="Uzaklaştır" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font:600 22px Inter,Arial,sans-serif">−</a>
@@ -601,7 +601,7 @@ if (!v) { this.setState({ err: 'Tarayıcınız 3B Görüntülemeyi (WebGL2) Dest
 this.V = v; v.onSpinStop = () => this.setState({ spin: false });
 v.onSim = null;
 // simülasyon sayfa açılınca kendiliğinden başlar, bitince 2 sn bekleyip yeniden başlar
-v.onSimEnd = () => { clearTimeout(this._simTo); this._simTo = setTimeout(() => { if (this.V) this.V.sim(true); }, 8500); };
+v.onSimEnd = () => { this.setState({ ikPlay: false }); clearTimeout(this._simTo); this._simTo = setTimeout(() => { if (this.V) { this.V.sim(true); this.setState({ ikPlay: true }); } }, 8500); };
 // açılışta simülasyon oynamaz: simülasyon sonundaki uzak görüntüde durur; sağdaki oynat düğmesiyle başlar
 v.endView();
 this.setState({ ready: true }); this._redraw();
@@ -655,7 +655,7 @@ return {
 kpis, blocks, legend, legendTotal, srcDate, layerChips, ...bm,
 tabs: [tb('3d', '3D Model'), tb('el', 'Açılmış İksa Cephesi'), tb('pl', 'Zemin İyileştirme Planı')],
 d3: tab === '3d' ? 'block' : 'none', dE: tab === 'el' ? 'block' : 'none', dP: tab === 'pl' ? 'block' : 'none',
-cvRef: this._cvRef, startSim: () => { if (this.V) this.V.sim(true); }, elRef: this._elRef, plRef: this._plRef,
+cvRef: this._cvRef, playLbl: (this.state && this.state.ikPlay) ? 'Simülasyonu Durdur' : 'Simülasyonu Başlat', playIcon: (this.state && this.state.ikPlay) ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z', startSim: () => { const A = this.V; if (!A) return; clearTimeout(this._simTo); if (this.state && this.state.ikPlay) { A.V.play = false; this.setState({ ikPlay: false }); return; } if (A.V.sim && A.V.t > 0 && A.V.t < 1) { A.V.play = true; A.req(); } else A.sim(true); this.setState({ ikPlay: true }); }, elRef: this._elRef, plRef: this._plRef,
 loading: !s.ready, loadMsg: s.err || 'Model Yükleniyor…',
 spinOn: s.spin ? 'true' : 'false', spinBg: s.spin ? '#FF6A13' : '#FFFFFF', spinFg: s.spin ? '#FFFFFF' : '#1B1B1D',
 toggleSpin: () => { const on = !s.spin; if (this.V) this.V.spin(on); this.setState({ spin: on }); },
