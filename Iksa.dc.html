@@ -65,9 +65,9 @@ body{margin:0}
 <div style="position:relative;flex:1;min-height:560px">
 <div style="position:absolute;inset:0;display:{{ d3 }}">
 <canvas ref="{{ cvRef }}" aria-label="Dudullu İksa ve Zemin İyileştirme 3B Modeli" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab"></canvas>
-<sc-if value="{{ showStart }}" hint-placeholder-val="{{ true }}"><a role="button" onClick="{{ startSim }}" aria-label="Simülasyonu Başlat" style="position:absolute;left:16px;top:16px;z-index:3;height:40px;padding:0 18px;border-radius:999px;background:#FF6A13;color:#fff;font:600 13px Inter,Arial,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 4px 14px rgba(255,106,19,.3)">&#9654; Başlat</a></sc-if>
 <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 13px Inter,Arial,sans-serif;color:#5A6572">{{ loadMsg }}</div></sc-if>
 <div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2">
+<a role="button" onClick="{{ startSim }}" aria-label="Simülasyonu Başlat" title="Simülasyonu Başlat" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"></path></svg></a>
 <a role="button" onClick="{{ toggleSpin }}" aria-pressed="{{ spinOn }}" aria-label="Modeli 360 Derece Döndür" title="360° Döndür" style="width:44px;height:44px;border-radius:50%;background:{{ spinBg }};color:{{ spinFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></a>
 <a role="button" onClick="{{ zoomIn }}" aria-label="Yakınlaştır" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font:600 22px Inter,Arial,sans-serif">+</a>
 <a role="button" onClick="{{ zoomOut }}" aria-label="Uzaklaştır" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font:600 22px Inter,Arial,sans-serif">−</a>
@@ -379,6 +379,7 @@ function ikCreate(canvas, D) {
   api.zoom = (f) => { V.dist = Math.max(20, Math.min(2000, V.dist * f)); req(); };
   api.spin = (on) => { V.spinOn = !!on; req(); };
   api.phase = phaseInfo;
+  api.endView = () => { V.sim = true; V.t = 1; V.play = false; V.settle = 0; const f = FR.all; V.tgt = f.p.slice(); V.dist = f.d; V.pitch = f.pitch; V.yaw = f.yaw; req(); };
   api.sim = (on) => { V.sim = !!on; V.t = on ? 0 : 1; V.play = !!on; req(); };
   api.play = (on) => { if (on && V.t >= 1) V.t = 0; V.play = !!on; req(); };
   api.seek = (t) => { V.t = Math.max(0, Math.min(1, t)); req(); if (api.onSim) api.onSim(V.t, phaseInfo()); };
@@ -601,8 +602,9 @@ this.V = v; v.onSpinStop = () => this.setState({ spin: false });
 v.onSim = null;
 // simülasyon sayfa açılınca kendiliğinden başlar, bitince 2 sn bekleyip yeniden başlar
 v.onSimEnd = () => { clearTimeout(this._simTo); this._simTo = setTimeout(() => { if (this.V) this.V.sim(true); }, 8500); };
-// simülasyon sayfa açılınca başlamaz; köşedeki Başlat düğmesiyle başlar
-this.setState({ ready: true, ikStarted: false }); this._redraw();
+// açılışta simülasyon oynamaz: simülasyon sonundaki uzak görüntüde durur; sağdaki oynat düğmesiyle başlar
+v.endView();
+this.setState({ ready: true }); this._redraw();
 }
 componentWillUnmount() { clearTimeout(this._simTo); if (this.V) this.V.destroy(); }
 _redraw() { setTimeout(() => { const t = (this.state && this.state.tab) || '3d'; if (t === 'el') ikDrawElev(this._el, this.D); if (t === 'pl') ikDrawPlan(this._pl, this.D); }, 30); }
@@ -653,7 +655,7 @@ return {
 kpis, blocks, legend, legendTotal, srcDate, layerChips, ...bm,
 tabs: [tb('3d', '3D Model'), tb('el', 'Açılmış İksa Cephesi'), tb('pl', 'Zemin İyileştirme Planı')],
 d3: tab === '3d' ? 'block' : 'none', dE: tab === 'el' ? 'block' : 'none', dP: tab === 'pl' ? 'block' : 'none',
-cvRef: this._cvRef, showStart: !!(this.state && this.state.ready) && !(this.state && (this.state.ikStarted || this.state.sim)), startSim: () => { if (!this.V) return; this.setState({ ikStarted: true }); this.V.sim(true); }, elRef: this._elRef, plRef: this._plRef,
+cvRef: this._cvRef, startSim: () => { if (this.V) this.V.sim(true); }, elRef: this._elRef, plRef: this._plRef,
 loading: !s.ready, loadMsg: s.err || 'Model Yükleniyor…',
 spinOn: s.spin ? 'true' : 'false', spinBg: s.spin ? '#FF6A13' : '#FFFFFF', spinFg: s.spin ? '#FFFFFF' : '#1B1B1D',
 toggleSpin: () => { const on = !s.spin; if (this.V) this.V.spin(on); this.setState({ spin: on }); },
