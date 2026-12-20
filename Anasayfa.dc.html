@@ -91,7 +91,7 @@ const bloklar = ['A', 'B', 'C'].map((k) => { const v = Math.max(0, Math.min(100,
 const p2 = (n) => n.toFixed(2).replace('.', ',');
 const w = (n) => Math.max(0, Math.min(100, n)).toFixed(2) + '%';
 return {
-repDate: '11.12.2026', kalan: kalan, bloklar,
+repDate: (function(){try{var j=JSON.parse(window.localStorage.getItem('il1_isprogrami_v3')||'null');if(j&&j.date&&/^\d{4}-\d{2}-\d{2}/.test(j.date))return j.date.slice(0,10).split('-').reverse().join('.');}catch(e){}return '11.12.2026';})(), kalan: kalan, bloklar,
 sure: p2(sure), sureW: w(sure), onceki: p2(onceki), oncekiW: w(onceki), hafta: p2(T.wa), haftaW: w(T.wa), plan: p2(T.kp), planW: w(T.kp), gerc: p2(T.ka), gercW: w(T.ka),
 yaw: yaw.toFixed(2),
 pitch: pitch.toFixed(2),
