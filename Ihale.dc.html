@@ -50,7 +50,7 @@ body{margin:0}
 <a onClick="{{ b.pick }}" style="cursor:pointer;display:inline-flex;align-items:center;padding:7px 13px;border-radius:999px;font:600 12px Inter,Arial,sans-serif;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.fg }};white-space:nowrap">{{ b.label }}</a>
 </sc-for>
 <a role="button" onClick="{{ addRow }}" title="Satır Ekle" aria-label="Satır Ekle" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;border:1px solid #1B1B1D;background:#1B1B1D;color:#fff;font:700 18px Inter,Arial,sans-serif;line-height:1;flex:0 0 auto">+</a>
-<sc-if value="{{ hasEk }}" hint-placeholder-val="{{ false }}"><a role="button" onClick="{{ delRow }}" title="Son Eklenen Satırı Sil" aria-label="Son Eklenen Satırı Sil" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;border:1px solid #CBD1D7;background:#fff;color:#B42323;font:700 20px Inter,Arial,sans-serif;line-height:1;flex:0 0 auto">−</a></sc-if>
+<sc-if value="{{ isEd }}" hint-placeholder-val="{{ false }}"><a role="button" onClick="{{ delRow }}" title="Seçili Satırı Sil" aria-label="Seçili Satırı Sil" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;border:1px solid #E7B4B4;background:#fff;color:#B42323;flex:0 0 auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg></a></sc-if>
 <input type="text" value="{{ q }}" onInput="{{ onQ }}" placeholder="İmalat Ara…" style="margin-left:auto;flex:0 1 200px;min-width:120px;padding:8px 14px;border-radius:999px;border:1px solid #CBD1D7;background:#fff;font:400 13px Inter,Arial,sans-serif;color:#1B2433;outline:none">
 </div>
 
@@ -68,7 +68,7 @@ body{margin:0}
 </div>
 <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
 <div style="display:grid;grid-template-columns:34px minmax(130px,1.5fr) 50px 84px 84px 84px minmax(118px,1.1fr) 112px;align-items:center;font:400 12.5px Inter,Arial,sans-serif;color:#111111;border-top:1px solid #EDF0F3;background:{{ r.zebra }}">
-<div style="padding:10px 6px;text-align:center;color:#5A6572;font-weight:600">{{ r.no }}</div>
+<div onClick="{{ r.sel }}" title="Satırı Seç" style="padding:10px 6px;text-align:center;color:#5A6572;font-weight:600;cursor:pointer;box-shadow:inset 3px 0 0 {{ r.selBar }}">{{ r.no }}</div>
 <div style="padding:10px 6px;font-weight:600">{{ r.name }}</div>
 <div style="padding:10px 6px;text-align:center"><span style="display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700;background:{{ r.blockBg }};color:{{ r.blockFg }}">{{ r.block }}</span></div>
 <div style="padding:10px 6px;text-align:center">{{ r.start }}</div>
@@ -85,7 +85,7 @@ body{margin:0}
 </sc-for>
 <sc-for list="{{ ekRows }}" as="r" hint-placeholder-count="0">
 <div style="display:grid;grid-template-columns:34px minmax(130px,1.5fr) 50px 84px 84px 84px minmax(118px,1.1fr) 112px;align-items:center;font:400 12.5px Inter,Arial,sans-serif;color:#111111;border-top:1px solid #EDF0F3;background:{{ r.zebra }}">
-<div style="padding:10px 6px;text-align:center;color:#5A6572;font-weight:600">{{ r.no }}</div>
+<div onClick="{{ r.sel }}" title="Satırı Seç" style="padding:10px 6px;text-align:center;color:#5A6572;font-weight:600;cursor:pointer;box-shadow:inset 3px 0 0 {{ r.selBar }}">{{ r.no }}</div>
 <div style="padding:6px 6px"><input value="{{ r.name }}" onChange="{{ r.chName }}" onFocus="{{ r.foc }}" readOnly="{{ ro }}" placeholder="İmalat adı" aria-label="İmalat adı" style="{{ nameStyle }}"></div>
 <div style="padding:8px 4px;text-align:center;position:relative">
 <a role="button" onClick="{{ r.blkToggle }}" aria-haspopup="listbox" aria-label="Blok Seç" title="Blok Seç" style="display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:{{ r.blockBg }};color:{{ r.blockFg }}">{{ r.block }}</a>
@@ -234,6 +234,9 @@ let saved = this._ts;
 if (!saved) { saved = {}; try { const r = window.localStorage.getItem('ihale_durum_v1'); if (r) saved = JSON.parse(r) || {}; } catch (e) {} this._ts = saved; }
 const setTs = (no, v) => { this._ts[no] = v; try { window.localStorage.setItem('ihale_durum_v1', JSON.stringify(this._ts)); } catch (e) {} this.setState({ open: null }); };
 const BLK = { C: ['#E8EEF9', '#2F5FA8'], B: ['#FDEBDD', '#B8571A'], A: ['#E5F3EA', '#2E7D4F'], G: ['#ECEEF1', '#4A5663'] };
+let silArr = this._sil;
+if (!silArr) { silArr = []; try { const rr = window.localStorage.getItem('ihale_durum_sil_v1'); if (rr) silArr = JSON.parse(rr) || []; } catch (e) {} this._sil = silArr; }
+const silSet = {}; silArr.forEach((n) => { silSet[n] = 1; });
 const all = RAW.map((x) => {
 const name = x[1];
 const block = name.indexOf('C Blok') === 0 ? 'C' : name.indexOf('B Blok') === 0 ? 'B' : name.indexOf('A Blok') === 0 ? 'A' : 'G';
@@ -250,7 +253,7 @@ if (td < GEC) status = 'late';
 else if (td <= YAK) status = 'soon';
 }
 return { no: x[0], name, block, start, tender, design, tdays, ddays, sdays, tstate, status };
-});
+}).filter((r) => !silSet[r.no]);
 let ekArr = this._ek;
 if (!ekArr) { ekArr = []; try { const rr = window.localStorage.getItem('ihale_durum_ek_v1'); if (rr) ekArr = JSON.parse(rr) || []; } catch (e) {} this._ek = ekArr; }
 const canEdit = !window.__dcViewer;
@@ -302,7 +305,9 @@ open: st.open === r.no, openTxt: st.open === r.no ? 'true' : 'false',
 toggle: () => this.setState({ open: st.open === r.no ? null : r.no }),
 opts: TSO.map((o, k) => ({ l1: o.l1, l2: o.l2, bg: k === r.tstate ? '#EEF1F4' : '#FFFFFF', fw: k === r.tstate ? '700' : '500', sel: k === r.tstate ? 'true' : 'false', pick: () => setTs(r.no, k) })),
 stLabel: s.label, stBg: s.bg, stFg: s.fg,
-zebra: i % 2 === 0 ? '#FFFFFF' : '#F6F8FA'
+zebra: (st.selId === r.no) ? '#FFE8CC' : (i % 2 === 0 ? '#FFFFFF' : '#F6F8FA'),
+selBar: (st.selId === r.no) ? '#FF8A1F' : 'transparent',
+sel: () => { if (!canEdit) return; this.setState({ selId: st.selId === r.no ? null : r.no }); }
 };
 });
 const ekRows = ekVis.map((r) => {
@@ -311,7 +316,10 @@ const ekRows = ekVis.map((r) => {
     no: r.no, name: r.name, startV: r.rawStart, tenderV: r.rawTender, designV: r.rawDesign,
     block: r.block === 'G' ? 'Genel' : r.block, blockBg: bc[0], blockFg: bc[1],
     ts1: ts.l1, ts2: ts.l2, tsFg: ts.fg, tsBg: ts.bg, tsBd: ts.bd,
-    stLabel: sp.label, stBg: sp.bg, stFg: sp.fg, zebra: '#FFFFFF',
+    stLabel: sp.label, stBg: sp.bg, stFg: sp.fg,
+    zebra: (st.selId === oid) ? '#FFE8CC' : '#FFFFFF',
+    selBar: (st.selId === oid) ? '#FF8A1F' : 'transparent',
+    sel: () => { if (!canEdit) return; this.setState({ selId: st.selId === oid ? null : oid }); },
     foc: () => { this._ekFocus = ei; },
     chName: (e) => { const a = this._ek.slice(); a[ei] = Object.assign({}, a[ei], { name: e.target.value }); commitEk(a); },
     chStart: (e) => { const a = this._ek.slice(); a[ei] = Object.assign({}, a[ei], { start: e.target.value }); commitEk(a); },
@@ -333,7 +341,14 @@ return {
 reportDate: (function(){try{var j=JSON.parse(window.localStorage.getItem('il1_isprogrami_v3')||'null');if(j&&j.date&&/^\d{4}-\d{2}-\d{2}/.test(j.date))return j.date.slice(0,10).split('-').reverse().join('.');}catch(e){}return '11.12.2026';})(), gecDays: GEC, yakDays: YAK, kpis, statusChips, blockChips, rows, events, noEvents: events.length === 0,
 ekRows, hasEk: ekComputed.length > 0, ro: !canEdit, nameStyle, cellStyle,
 addRow: () => { const a = (this._ek || []).slice(); a.push({ name: '', block: 'G', start: '', tender: '', design: '', tstate: 0 }); commitEk(a); },
-delRow: () => { const a = (this._ek || []).slice(); if (!a.length) return; const k = (this._ekFocus != null && this._ekFocus < a.length) ? this._ekFocus : a.length - 1; a.splice(k, 1); this._ekFocus = null; commitEk(a); },
+delRow: () => {
+  if (!canEdit) return;
+  const id = st.selId;
+  if (id == null) { const a = (this._ek || []).slice(); if (!a.length) return; a.pop(); commitEk(a); return; }
+  if (typeof id === 'string' && id.charAt(0) === 'e') { const ei = +id.slice(1); const a = (this._ek || []).slice(); if (ei < a.length) a.splice(ei, 1); this._ekFocus = null; commitEk(a, { selId: null }); return; }
+  const sil = (this._sil || []).slice(); if (sil.indexOf(id) < 0) sil.push(id); this._sil = sil; try { window.localStorage.setItem('ihale_durum_sil_v1', JSON.stringify(sil)); } catch (e) {} this.setState({ selId: null, sil: Date.now() });
+},
+isEd: canEdit,
 empty: vis.length === 0 && ekVis.length === 0, q: st.q || '',
 countText: (vis.length + ekVis.length) + ' / ' + total + ' İmalat Gösteriliyor',
 onQ: (e) => this.setState({ q: (e && e.target && e.target.value) || '' })
