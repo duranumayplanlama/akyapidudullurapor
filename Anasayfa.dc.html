@@ -74,7 +74,7 @@ const yaw = st.yaw || 0;
 const pitch = st.pitch || 0;
 // Rapor tarihi: 4D İlerleme sayfasına en son yüklenen iş programının rapor tarihi
 let rep = '2026-12-04';
-try { const pr = window.localStorage.getItem('kesit3d_plan'); const pl = pr ? JSON.parse(pr) : null; if (pl && pl.date) rep = pl.date; } catch (e) {}
+try { const j = JSON.parse(window.localStorage.getItem('il1_isprogrami_v3') || 'null'); if (j && j.date && /^\d{4}-\d{2}-\d{2}/.test(j.date)) rep = j.date.slice(0, 10); else { const pr = window.localStorage.getItem('kesit3d_plan'); const pl = pr ? JSON.parse(pr) : null; if (pl && pl.date) rep = pl.date; } } catch (e) {}
 const rp = rep.split('-'); const RD = new Date(+rp[0], +rp[1] - 1, +rp[2]);
 const START = new Date(2025, 0, 24); const SURE = 2348; // 24.01.2025 – 30.06.2031
 const gecen = Math.round((RD - START) / 86400000);
