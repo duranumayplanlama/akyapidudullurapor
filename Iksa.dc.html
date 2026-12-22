@@ -14,6 +14,9 @@ body{margin:0}
 @keyframes pgIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 .pg{animation:pgIn .5s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.pg{animation:none}}
+@keyframes barFill{from{width:0}}
+.bar{animation:barFill 1.2s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.bar{animation:none}}
 </style>
 </helmet>
 <div class="pg" style="min-height:900px;box-sizing:border-box;padding:20px;background:linear-gradient(160deg,#DDE1E5,#C3C9CF);font-family:Inter,Arial,sans-serif;color:#1B2433;display:flex;flex-direction:column;gap:16px">
@@ -31,7 +34,7 @@ body{margin:0}
 <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:700">İksa İlerleme Özeti</span></div>
 <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4"><div>
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;margin-bottom:5px"><span style="color:#3D4B5C;font-weight:600">{{ k.name }}</span><b style="font-size:15px">%{{ k.pct }}</b></div>
-<div style="height:10px;border-radius:5px;background:#E3E7EB;overflow:hidden"><div style="width:{{ k.w }};height:10px;border-radius:5px;background:{{ k.col }}"></div></div>
+<div style="height:10px;border-radius:5px;background:#E3E7EB;overflow:hidden"><div class="bar" style="width:{{ k.w }};height:10px;border-radius:5px;background:{{ k.col }}"></div></div>
 <div style="font-size:11px;color:#5A6572;margin-top:4px">{{ k.sub }}</div>
 </div></sc-for>
 </div>
@@ -39,7 +42,7 @@ body{margin:0}
 <div style="font-size:15px;font-weight:700">Blok Bazlı Zemin İyileştirme</div>
 <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="3"><div>
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;margin-bottom:5px"><span style="color:#3D4B5C;font-weight:600">{{ b.name }}</span><b style="font-size:15px">%{{ b.pct }}</b></div>
-<div style="height:10px;border-radius:5px;background:#E3E7EB;overflow:hidden"><div style="width:{{ b.w }};height:10px;border-radius:5px;background:#2FA866"></div></div>
+<div style="height:10px;border-radius:5px;background:#E3E7EB;overflow:hidden"><div class="bar" style="width:{{ b.w }};height:10px;border-radius:5px;background:#2FA866"></div></div>
 <div style="font-size:11px;color:#5A6572;margin-top:4px">{{ b.sub }}</div>
 </div></sc-for>
 </div>
