@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>4D İlerleme</title>
 <script src="./support.js?v=2026122102"></script>
-<link rel="preload" as="image" href="assets/cfd06eedc7679b467a8774f80b9663d7.webp" media="(max-width: 739px), (min-width: 976px) and (max-width: 1115px)">
-<link rel="preload" as="image" href="assets/c4180a784b9f6b06d929b22e0a65df9b.webp" media="(min-width: 740px) and (max-width: 975px), (min-width: 1116px)">
+<link rel="preload" as="image" href="assets/77ef9302eea72a27ed2c63c0e0b0d441.webp" media="(max-width: 739px), (min-width: 976px) and (max-width: 1115px)">
+<link rel="preload" as="image" href="assets/9710207734edd998d2a48adcdcde043e.webp" media="(min-width: 740px) and (max-width: 975px), (min-width: 1116px)">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/055b957a542edccb36a11abcf9a789dc.json">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/abbf66d87291cb726477a1c4bd2fd457.json">
 </head>
@@ -549,6 +549,7 @@ const vec3 WH = vec3(0.93, 0.93, 0.925), LG = vec3(0.70, 0.70, 0.725), DG = vec3
 // referans görseldeki panel dizisi (0 pencere, 1 turuncu, 2 şeftali, 3 sarı, 4 gri)
 const int S1[28] = int[28](4,0,0,0,2,0,0,4,0,0,2,3,0,0,0,0,4,2,0,0,4,0,0,2,0,0,0,4);
 const int S0[28] = int[28](3,0,0,1,0,0,4,3,0,0,1,4,0,0,0,0,3,1,0,0,3,4,0,1,0,0,0,3);
+const int S5[8] = int[8](2,0,0,1,0,2,0,1); // şerit: 0 krem, 1 kahve, 2 ikisi yan yana
 const int S6[10] = int[10](1,0,0,1,0,0,1,0,0,0);
 vec3 em; float rf; vec4 sgT; vec3 inT;
 vec3 pn(int k){ return k == 1 ? OR : (k == 2 ? PE : (k == 3 ? YE : GR)); }
@@ -560,20 +561,24 @@ vec3 pat(int T, float u, float v){ float L = vD.z, H = vU.y; vec3 c = WH; em = v
     if (y < 1.05) return OR * (f < 0.50 ? 0.85 : 1.0);
     c = gls(i + row * 131.0 + floor(vW.x + vW.y) * 0.0 + floor(vN.x * 2.0 + 0.5) * 517.0); if (y > 5.10) { c *= 0.6; em *= 0.10; } if (row < 0.5 && y > 3.05 && y < 3.65) { c = DG * 1.15; em *= 0.10; rf = 0.0; } if (abs(f - w * 0.5) < 0.05 || abs(y - 2.4) < 0.045) { c = vec3(0.10); em *= 0.12; } if (f < 0.52) c *= 0.6; return c; }
   if (T == 6) { float nm = max(1.0, floor(L / 2.35 + 0.5)), w = L / nm, m = clamp(u / w, 0.0, nm - 0.001), i = floor(m), f = fract(m) * w; int k = S6[int(mod(i, 10.0))]; if (f < 0.38 || f > w - 0.38 || v < 0.80 || v > 5.9) return WH; if (k > 0) return OR * (f < 0.48 ? 0.8 : 1.0); if (v < 1.65) return OR; c = gls(i + 77.0); if (v > 5.15) { c = DG; em *= 0.06; rf = 0.0; } if (abs(f - w * 0.5) < 0.05 || abs(v - 3.3) < 0.05) { c = vec3(0.12); em *= 0.12; } return c; }
-  if (T == 5) { if (v < 0.55 || v > H - 0.75) return vec3(0.40, 0.35, 0.31); float nm = max(1.0, floor(L / 5.4 + 0.5)), w = L / nm, m = u / w, i = floor(m), f = fract(m) * w; if (f < w * 0.60) { c = gls(i + 300.0); float g = mod(f, w * 0.15); if (g < 0.10 || abs(v - H * 0.5) < 0.06) { c = vec3(0.20, 0.17, 0.15); em *= 0.12; } return c; }
-    float g = (f - w * 0.60) / (w * 0.40) * 5.0; float q = h1(vec2(floor(g) + i * 7.0, 2.0)); c = mix(vec3(0.42, 0.29, 0.19), vec3(0.76, 0.55, 0.36), q); if (fract(g) < 0.18) c *= 0.55; em = c * 0.16; return c; }
+  if (T == 5) { float P = 4.15, x = u + vD.w, i = floor(x / P), f = x - i * P, h = v / H; int k = S5[int(mod(i, 8.0))]; float w0 = k == 2 ? 1.22 : 0.62; vec3 G5 = vec3(0.70, 0.69, 0.69);
+    if (v < 0.10 || v > H - 0.12) return G5 * 0.62;
+    if (f < w0) { bool cr = k == 0 || (k == 2 && f < 0.61); float q = h1(vec2(floor(x / 0.155), 5.0)), t = h1(vec2(floor(x / 0.155), floor(v / 0.9 + q * 3.0))); c = (cr ? vec3(1.0, 0.89, 0.72) : vec3(0.80, 0.58, 0.39)) * (0.88 + 0.12 * q + 0.09 * t); if (f < 0.05 || f > w0 - 0.05 || (k == 2 && abs(f - 0.61) < 0.035)) c *= 0.62; em = c * 0.13; return c; }
+    float z = P - w0, n = floor(z / 0.88 + 0.5), m = (f - w0) / z * n, g = fract(m); bool up = h > 0.55 && h < 0.935, lo = h > 0.165 && h < 0.345; c = G5; if (f < w0 + 0.12) c *= 0.72; if (g < 0.085 || g > 0.915) return c * 0.60; if (g < 0.19 || g > 0.81) return c * 1.04;
+    if (!up && !lo) { if (abs(h - 0.45) < 0.008) c *= 0.72; em = c * 0.05; return c * 0.95; }
+    c = gls(i * 3.0 + 300.0 + (up ? 0.0 : 71.0)) * 0.95; if ((up && h > 0.91) || (lo && h > 0.33)) { c *= 0.6; em *= 0.15; } return c; }
   if (T == 1) { if (u < 0.62 || u > L - 0.62 || v > 6.95 || v < 0.55) return LG * (v > 6.95 && v < 7.08 ? 0.86 : 1.06); float nn = max(2.0, floor((L - 1.24) / 1.55 + 0.5)), w = (L - 1.24) / nn, m = (u - 0.62) / w, f = fract(m) * w; if (f < 0.17 || f > w - 0.17) return LG * (f < 0.17 ? 0.92 : 1.02);
     if (v < 1.55) return OR; if (v > 3.15 && v < 3.75) return OR * 1.02; c = gls(floor(m) + floor(vD.w + 0.5) * 13.0 + (v > 3.5 ? 50.0 : 0.0) + 900.0); if (v > 6.2) { c *= 0.6; em *= 0.10; } if (abs(v - 5.1) < 0.05) { c *= 0.5; em *= 0.2; } return c; }
   if (T == 2 || T == 8) { float cw = 0.48; if (u < cw || u > L - cw || v > H - 0.18) return LG * 1.02; if (v > H - 1.62) { c = DG; float a = sgT.a; c = mix(c, vec3(0.95), a); em = vec3(1.0, 0.98, 0.93) * a * 0.95 + DG * 0.25; return c; }
     if (T == 8) { float a = (u - cw) / (L - 2.0 * cw); if (a < 0.17 || a > 0.83) { c = LG * 1.10; float d = a < 0.5 ? a : 1.0 - a; if (v < 2.3 && d > 0.05 && d < 0.05 + 1.1 / L) c = WH; em = c * 0.10; return c; } float hh = v / (H - 1.6); c = mix(vec3(0.16, 0.12, 0.11), vec3(0.055, 0.055, 0.065), hh); if (abs(hh - 0.10 - 0.55 * (a - 0.17)) < 0.035) c = vec3(0.42, 0.17, 0.09); em = vec3(1.0, 0.80, 0.55) * (0.22 - 0.15 * hh); return c; }
     c = inT; rf = 0.55; em = mix(inT * 1.5, vec3(1.0, 0.985, 0.95), 0.62) * 1.05; float gw = (L - 2.0 * cw) / 4.0, g = mod(u - cw, gw); if (g < 0.055 || g > gw - 0.055 || abs(v - (H - 1.62) * 0.42) < 0.06 || v < 0.10) { c = vec3(0.07); em *= 0.10; rf = 0.0; } return c; }
-  if (T == 3) return WH; if (T == 7) return LG * 1.12; return LG * 0.96; }
+  if (T == 3) return WH; if (T == 11) return vec3(0.60, 0.60, 0.61); if (T == 7) return LG * 1.12; return LG * 0.96; }
 void main(){ int TT = int(vD.x + 0.5); int T = TT % 16, b_ = TT / 16; if (vW.z > uFz[b_]) discard; vec3 n = normalize(vN); float u = vU.x, v = vW.z - vD.y, L = vD.z, H = vU.y;
   vec2 q = vec2((u - 0.48) / max(L - 0.96, 0.1), (v - H + 1.62) / 1.44); float nm_ = floor(vD.w + 0.5); vec2 cell = vec2(mod(nm_, 2.0), 15.0 - floor(nm_ / 2.0)); float asp = (L - 0.96) / 1.44 / 8.0; float ks = max(1.0, 0.66 / asp); q.x = (q.x - 0.5) * asp * ks + 0.5; q.y = (q.y - 0.5) * ks + 0.5;
   sgT = texture(uSg, (cell + clamp(q, 0.005, 0.995)) / vec2(2.0, 16.0)); if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || (T != 2 && T != 8)) sgT = vec4(0.0);
   float ii = mod(floor(nm_ * 1.7 + vD.y + floor(vW.x * 0.0)), 8.0); vec2 z = vec2((u - 0.48) / max(L - 0.96, 0.1), v / max(H - 1.62, 0.1)); inT = texture(uIn, vec2((ii + clamp(z.x, 0.01, 0.99)) / 8.0, clamp(z.y, 0.01, 0.99))).rgb;
   vec2 dx = vec2(dFdx(u), dFdx(v)), dy = vec2(dFdy(u), dFdy(v)); vec3 c = vec3(0.0), E = vec3(0.0); float F = 0.0;
-  if (T == 10) { c = vec3(0.40, 0.33, 0.26) * (0.80 + 0.4 * ns(vW.xy * 0.25 + vW.z)); } else if (n.z > 0.5) { c = T == 4 ? vec3(0.60, 0.60, 0.61) : (T == 9 ? vec3(0.42, 0.43, 0.44) : WH); } else { for (int i = 0; i < 6; i++) { vec2 o_ = vec2(float(i % 3) - 1.0, float(i / 3) - 0.5) * vec2(0.36, 0.5); vec2 p = vec2(u, v) + dx * o_.x + dy * o_.y; c += pat(T, clamp(p.x, 0.001, L - 0.001), p.y); E += em; F += rf; } c /= 6.0; E /= 6.0; F /= 6.0; }
+  if (T == 10) { c = vec3(0.40, 0.33, 0.26) * (0.80 + 0.4 * ns(vW.xy * 0.25 + vW.z)); } else if (n.z > 0.5) { c = T == 4 ? vec3(0.60, 0.60, 0.61) : (T == 9 ? vec3(0.42, 0.43, 0.44) : (T == 11 ? vec3(0.56, 0.56, 0.575) : WH)); } else { for (int i = 0; i < 6; i++) { vec2 o_ = vec2(float(i % 3) - 1.0, float(i / 3) - 0.5) * vec2(0.36, 0.5); vec2 p = vec2(u, v) + dx * o_.x + dy * o_.y; c += pat(T, clamp(p.x, 0.001, L - 0.001), p.y); E += em; F += rf; } c /= 6.0; E /= 6.0; F /= 6.0; }
   vec3 col = lit(c, n, vW, 1.0, 0.8);
   if (F > 0.01) { vec3 w = normalize(vW - uEye); float fr = 0.08 + 0.50 * pow(1.0 - abs(dot(w, n)), 3.0); col = mix(col, sky(vec3(reflect(w, n).xy, abs(w.z))) * mix(0.85, 0.5, uN), fr * F); }
   col += E * uN * uLt[b_];
@@ -668,18 +673,19 @@ function kvMimari(gl, sh, m, geo, D) {
     each(f8[b], (a, c, L) => wall(a, c, 26.7, 38.9, L < 1.7 ? 3 : 0, 0, 0.32)); });
   // A Blok: kuzeyde 2.BK kotunda dükkanlar + iki sıra; güneyde ZK kotunda dükkanlar + ahşap kanatlı / tek sıra üst kat
   cb = 0; each(f6[0], (a, c, L, nx, ny) => { const my = (a[1] + c[1]) / 2; if (ny > 0.8 && my > 78) { wall(a, c, 10.7, 18.7, 4); shops(a, c, 18.7, 26.7, (p, q_) => { const x0 = Math.min(p[0], q_[0]), x1 = Math.max(p[0], q_[0]); return [112, 291].some((x) => x0 <= x && x1 > x) ? 14 : 0; }); } else wall(a, c, 10.7, 26.66, 4); });
-  let endA = null;
+  let endA = null, sW = 0; const KD = 0.33; // KD: kaplamanın giriş cephesine döndüğü oran
   each(f8[0], (a, c, L, nx, ny) => { const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2;
     if (my > 78 && ny > 0.8) wall(a, c, 26.7, 38.9, L < 1.7 ? 3 : 0, 0, 0.32);
     else if (mx > 174 && mx < 218.5 && my > 56) wall(a, c, 26.7, 38.9, L < 3 ? 3 : 0, 0, 0.2);
-    else if (my < 36) { shops(a, c, 26.7, 32.9, null, 8.2); wall(a, c, 32.9, 38.9, 5, 0, 0.45); }
+    else if (my < 36) { shops(a, c, 26.7, 32.9, null, 8.2); wall(a, c, 32.9, 38.9, 5, sW, 0.45); sW += L; }
     else if (nx > 0.9 && mx > 345) { endA = [a, c, L]; seq(a, c, 26.7, 32.2, [[0.6, 2, 18], [0.8, 7, 0], [1.1, 2, 20]]); wall(a, c, 32.2, 38.9, 3, 0, 0.32); }
-    else if (Math.abs(nx) > 0.9 && L > 12 && my < 50) { seq(a, c, 26.7, 32.2, [[0.35, 7, 0], [1.6, 8, 15], [0.35, 7, 0]]); wall(a, c, 32.2, 38.9, 6, 0, 0.32); }
+    else if (Math.abs(nx) > 0.9 && L > 12 && my < 50) { seq(a, c, 26.7, 32.2, [[0.35, 7, 0], [1.6, 8, 15], [0.35, 7, 0]]); if (nx > 0) { const m_ = lerp(a, c, KD); wall(a, m_, 32.2, 32.9, 7, 0, 0.32); wall(a, m_, 32.9, 38.9, 5, sW, 0.45); wall(m_, c, 32.2, 38.9, 6, 0, 0.32); } else wall(a, c, 32.2, 38.9, 6, 0, 0.32); }
     else if (ny < -0.8 && L > 12) { const e = mx > 200; seq(a, c, 26.7, 32.2, e ? [[2.2, 7, 0], [0.9, 7, 0], [0.7, 2, 19]] : [[0.7, 2, 21], [0.9, 7, 0], [2.2, 7, 0]]); wall(a, c, 32.2, 38.9, 6, 0, 0.32); }
     else if (Math.abs(nx) > 0.9 && L > 8) { shops(a, c, 26.7, 32.2); wall(a, c, 32.2, 38.9, 6, 0, 0.32); }
     else wall(a, c, my > 70 ? 18.7 : 26.7, 38.9, 3, 0, 0.32); });
   // korkuluk
-  [0, 1, 2].forEach((b) => { cb = b; each(f8[b], (a, c, L, nx, ny) => { const k = (p, d) => [p[0] + nx * d, p[1] + ny * d]; wall(a, c, 38.9, 40.1, 3, 0, 0.34); wall(c, a, 38.7, 40.1, 3, 0, 0.30); flat([k(a, 0.34), k(c, 0.34), k(c, -0.30), k(a, 0.34), k(c, -0.30), k(a, -0.30)], 40.1, 3); }); });
+  [0, 1, 2].forEach((b) => { cb = b; each(f8[b], (a, c, L, nx, ny) => { const k = (p, d) => [p[0] + nx * d, p[1] + ny * d], my = (a[1] + c[1]) / 2; const kor = (a, c, T, o) => { wall(a, c, 38.9, 40.1, T, 0, o); wall(c, a, 38.7, 40.1, T, 0, 0.30); flat([k(a, o), k(c, o), k(c, -0.30), k(a, o), k(c, -0.30), k(a, -0.30)], 40.1, T); };
+    if (b === 0 && my < 36) kor(a, c, 11, 0.52); else if (b === 0 && nx > 0.9 && a[1] < 36) { const m_ = lerp(a, c, KD); kor(a, m_, 11, 0.52); kor(m_, c, 3, 0.34); } else kor(a, c, 3, 0.34); }); });
   // hafriyat çukuru: bina yükselmeden önce zeminde görünür
   cb = 3; flat(D.pit, 1.9, 10); D.bp.forEach((a, i) => { const b = D.bp[(i + 1) % D.bp.length]; wall(b, a, 1.9, Math.min(kmZ(a[0], a[1]), kmZ(b[0], b[1])) + 0.05, 10, 0, 0); }); cb = 2;
   D.deck.forEach((d) => { flat(d.t, d.z, 9); d.p.forEach((a, i) => { const b = d.p[(i + 1) % d.p.length]; if ((a[1] + b[1]) / 2 > 100 && RAD(b[0] - a[0], b[1] - a[1]) > 6) { shops(a, b, 10.6, 18.7); wall(a, b, 18.7, d.z + 0.9, 3); } else wall(a, b, 10.6, d.z + 0.9, 4); wall(b, a, d.z, d.z + 0.9, 3, 0, 0); }); });
@@ -693,6 +699,12 @@ function kvMimari(gl, sh, m, geo, D) {
   const cv = (n, x0, y0, S_) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); const s = n / S_; g.setTransform(s, 0, 0, -s, -x0 * s, (y0 + S_) * s); return [c, g]; };
   const path = (g, P, cl) => { g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); if (cl) g.closePath(); };
   const tex = (c, mip, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); } gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const kose = (x, y, yaw, a, b) => { const c = Math.cos(yaw), s = Math.sin(yaw); return [[-a, -b], [a, -b], [a, b], [-a, b]].map((p) => [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c]); };
+  const icer = (x, y, yaw, a, b, m) => { const P = f8.find((q) => kmIn(q, x, y)); if (!P) return [x, y]; for (let it = 0; it < 6; it++) { let w = 0, wx = 0, wy = 0; kose(x, y, yaw, a, b).forEach((p) => { for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], ux = B[0] - A[0], uy = B[1] - A[1], L = Math.hypot(ux, uy); if (L < 0.02) continue; const t = ((p[0] - A[0]) * ux + (p[1] - A[1]) * uy) / L, d = ((p[0] - A[0]) * uy - (p[1] - A[1]) * ux) / L + m; if (t > -0.5 && t < L + 0.5 && d < 4 && d > w) { w = d; wx = uy / L; wy = -ux / L; } } }); if (w < 0.01) break; x -= wx * w; y -= wy * w; } return [x, y]; };
+  const cak = (p, q) => ![p, q].some((K) => [0, 1].some((i) => { const nx = K[i + 1][0] - K[i][0], ny = K[i + 1][1] - K[i][1], f = (Z) => Z.map((v) => v[0] * nx + v[1] * ny), u = f(p), v = f(q); return Math.max(...u) <= Math.min(...v) || Math.max(...v) <= Math.min(...u); }));
+  const dolu = D.units.map((u) => kose(u[0], u[1], 0, u[2] * 0.48, u[3] * 0.48)).concat(D.core.map((c) => kose(c[0], c[1], 0, c[2] / 2 + 0.3, c[3] / 2 + 0.3)));
+  const yer = (x, y, yaw, a, b) => { const q = icer(x, y, yaw, a, b, 0.80), K = kose(q[0], q[1], yaw, a, b); if (dolu.some((d) => cak(K, d))) return null; dolu.push(K); return q; };
+  D.cars.forEach((r) => { const q = icer(r[0], r[1], r[4], r[2] / 2, r[3] / 2, 0.45); r[0] = q[0]; r[1] = q[1]; });
   const slot = (g, r, col) => { const c = Math.cos(r[4]), s = Math.sin(r[4]), a = r[2] / 2, b = r[3] / 2; path(g, [[-a, -b], [a, -b], [a, b], [-a, b]].map((p) => [r[0] + p[0] * c - p[1] * s, r[1] + p[0] * s + p[1] * c]), true); g.strokeStyle = col; g.stroke(); };
   const rfB = (x, y) => f8.findIndex((P) => kmIn(P, x, y)); const onRoof = (x, y) => f8.some((P) => kmIn(P, x, y));
   const lots = []; [[330, 262, 62, 26, -0.36], [402, 236, 56, 24, -0.36], [420, 180, 44, 60, -0.2], [418, 104, 40, 50, -0.25], [262, 338, 70, 30, -0.36], [338, 312, 60, 24, -0.36], [170, 366, 60, 30, -0.36], [96, 330, 50, 34, 1.2], [62, 268, 44, 40, 1.05], [28, 200, 42, 50, 0.6], [-22, 150, 40, 44, 0.65], [8, 262, 30, 40, 1.05], [-60, 96, 40, 34, 0.62], [430, 300, 56, 34, -0.36]].forEach((r) => { if (!kmIn(S, r[0], r[1])) lots.push(r); });
@@ -735,9 +747,9 @@ function kvMimari(gl, sh, m, geo, D) {
   const I = { car: [], van: [], trk: [], tr1: [], tr2: [], unit: [], cub: [], pole: [] }; let grp = 3; const add = (k, x, y, z, yaw, sx, sy, sz, c, a, th) => I[k].push(x, y, z, yaw, sx, sy, sz, grp * 2 + (grp === 3 ? 0 : (th === undefined ? 0.02 + rnd() * 0.93 : th)), c[0], c[1], c[2], a || 0);
   const pal = [[.90, .91, .92], [.90, .91, .92], [.55, .58, .62], [.30, .36, .45], [.16, .18, .22], [.10, .11, .13], [.42, .50, .60], [.70, .72, .74], [.45, .10, .09]]; const col = () => pal[Math.floor(rnd() * pal.length)]; const W = [.93, .93, .92];
   const RZ = 38.72; const gz = (x, y) => (kmIn(D.bp, x, y) ? (y < 84 ? 26.72 : (y < 134 ? 18.72 : 10.72)) : kmZ(x, y) + 0.05);
-  D.cars.forEach((r) => { const rf = onRoof(r[0], r[1]); if (rnd() > (rf ? 0.60 : 0.66)) return; grp = rf ? rfB(r[0], r[1]) : 4; const y = r[4] + (rnd() < 0.5 ? Math.PI : 0) + (rnd() - 0.5) * 0.05; add(rnd() < 0.13 ? 'van' : 'car', r[0] + (rnd() - 0.5) * 0.3, r[1], rf ? RZ : gz(r[0], r[1]), y, 1, 1, 1, col()); });
+  D.cars.forEach((r) => { const rf = onRoof(r[0], r[1]); if (rnd() > (rf ? 0.60 : 0.66)) return; grp = rf ? rfB(r[0], r[1]) : 4; const y = r[4] + (rnd() < 0.5 ? Math.PI : 0) + (rnd() - 0.5) * 0.05; const v = rnd() < 0.13, x = r[0] + (rnd() - 0.5) * 0.3, c = col(); if (!rf) { add(v ? 'van' : 'car', x, r[1], gz(r[0], r[1]), y, 1, 1, 1, c); return; } const q = yer(x, r[1], y, v ? 2.85 : 2.3, 1.0); if (q) add(v ? 'van' : 'car', q[0], q[1], RZ, y, 1, 1, 1, c); else { rnd(); } });
   // çatı ve avluda kamyonlar, yolda trafik
-  [[166, 118, 1.57], [152.5, 236, 1.57], [153, 160, -1.57], [246.5, 170, 1.57], [247, 212, -1.57], [110, 50, 0], [208, 50, 3.14], [300, 50, 0]].forEach((t) => { if (onRoof(t[0], t[1])) grp = rfB(t[0], t[1]), add('trk', t[0], t[1], RZ, t[2], 1, 1, 1, rnd() < 0.6 ? W : [.2, .25, .33]); });
+  [[166, 118, 1.57], [152.5, 236, 1.57], [153, 160, -1.57], [246.5, 170, 1.57], [247, 212, -1.57], [110, 50, 0], [208, 50, 3.14], [300, 50, 0]].forEach((t) => { if (!onRoof(t[0], t[1])) return; grp = rfB(t[0], t[1]); const c = rnd() < 0.6 ? W : [.2, .25, .33], q = yer(t[0], t[1], t[2], 6.05, 1.3); if (q) add('trk', q[0], q[1], RZ, t[2], 1, 1, 1, c); else { rnd(); } });
   [[202, 262, 1.57], [203, 236, 1.57], [291, 222, 1.57], [291, 178, 1.57], [104, 226, 1.57], [290, 128, 1.57], [110, 180, 1.57], [205, 180, -1.57], [240, 256, -0.36], [146, 288, -0.36], [312, 104, 0.1], [92, 104, 0.2]].forEach((t) => { grp = 4; add('trk', t[0], t[1], gz(t[0], t[1]), t[2], 1, 1, 1, rnd() < 0.7 ? W : [.75, .42, .12]); });
   grp = 3;
   const inR = (x) => x > -105 && x < 470; walk(off(road, 7.6), 41, (x, y, a) => inR(x) && add(['car', 'van', 'car', 'trk'][Math.floor(rnd() * 4)], x, y, kmZ(x, y) + 0.05, a, 1, 1, 1, col(), 1)); walk(off(road, 2.8), 57, (x, y, a) => inR(x) && add('car', x, y, kmZ(x, y) + 0.05, a, 1, 1, 1, col(), 1)); walk(off(road, -2.8), 49, (x, y, a) => inR(x) && add('car', x, y, kmZ(x, y) + 0.05, a + Math.PI, 1, 1, 1, col(), 1)); walk(off(road, -7.6), 63, (x, y, a) => inR(x) && add(rnd() < 0.4 ? 'trk' : 'van', x, y, kmZ(x, y) + 0.05, a + Math.PI, 1, 1, 1, W, 1));
@@ -1416,7 +1428,7 @@ return {
 visChips, ghostOn: s.ghost ? 'true' : 'false', ghostBg: s.ghost ? '#1B1B1D' : '#FFFFFF', ghostFg: s.ghost ? '#FFFFFF' : '#1B2433', toggleGhost: () => this._set({ ghost: !s.ghost }), explode: s.explode || 0, setExplode: (e) => this._set({ explode: parseFloat(e.target.value) }),
 zLabels, zLines: zLines.map((l) => Object.assign({ c: this._mimOk && s.gece !== false ? '#FFFFFF' : '#1B1B1D' }, l)),
 cvRef: this._cvRef,
-pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/cfd06eedc7679b467a8774f80b9663d7.webp' : 'assets/c4180a784b9f6b06d929b22e0a65df9b.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
+pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/77ef9302eea72a27ed2c63c0e0b0d441.webp' : 'assets/9710207734edd998d2a48adcdcde043e.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
 loading: !!s.err || !!s.mimErr || (!s.mim && !s.ready), loadMsg: s.err || (s.mimErr ? 'Tamamlanmış Model Açılamadı' : (s.mimLoad ? '3B Model Yükleniyor…' : '3B Model Yükleniyor…')),
 cpDisp: s.mim ? 'none' : 'flex', insSel: s.mim ? 'false' : 'true', mimSel: s.mim ? 'true' : 'false', insBg: s.mim ? '#1B1B1D' : '#FF6A13', mimBg: s.mim ? '#FF6A13' : '#1B1B1D', bnOn: s.mim ? 'none' : 'block', gcOn: s.mim && s.gece ? 'inline' : 'none', gnOn: s.mim && !s.gece ? 'inline' : 'none',
 insGo: () => { if (!s.mim) return; const a = this._mimA; this._mimA = false; this._mim(false); if (a) { this._tlSel = null; this._onTlDate(Date.now()); } },
