@@ -937,6 +937,8 @@ this._save(); this._sync(); this.setState({ planMsg: '' });
 try { e.target.value = ''; } catch (er) {}
 }
 _fcCells(D) { const S = kvSched(this.st, this.area, this.plan, Date.now()); this._fcS = S; const o = {}; Object.keys(S).forEach((k) => { const v = kvPhase(S[k], D); if (v) o[k] = v >= 2 ? 7 : 1; });
+  // T2.1 önündeki apron (zone 34): sayıma girmez (area 0) ama ileri tarihte komşusu T2.1 (zone 14) ile aynı anda yapılıyormuş gibi görünsün
+  for (let l = 0; l < 11; l++) { const t = o['14_' + l]; if (t) o['34_' + l] = t; }
   // cephe: blok ve kat bazında, o kattaki bölgelerin cephe kapanma tarihlerinin ortancası geçtiyse kaplama görünür
   const fac = new Int32Array(12); [0, 1, 2].forEach((b) => [6, 8, 9].forEach((L, si) => { const a = []; Object.keys(S).forEach((k) => { const [z, l] = k.split('_').map(Number); if (S[k].b === b && l === L) a.push(S[k].F); });
     if (!a.length) return; a.sort((x, y) => x - y); if (D >= a[a.length >> 1]) fac[b * 4 + si] = 1; }));
