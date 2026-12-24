@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <title>4D İlerleme</title>
 <script src="./support.js?v=2026122102"></script>
+<link rel="preload" as="image" href="assets/5944f4cf72b1a474bd48d1f723e6e1cb.webp" media="(max-width: 739px), (min-width: 976px) and (max-width: 1115px)">
+<link rel="preload" as="image" href="assets/2103bccb5578b43459bf617d60a298c4.webp" media="(min-width: 740px) and (max-width: 975px), (min-width: 1116px)">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/055b957a542edccb36a11abcf9a789dc.json">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/f2ed6792bdc43597f292336ba991e7ca.json">
 </head>
 <body>
 <x-dc>
@@ -144,6 +148,7 @@ body{margin:0}
 </div>
 <div style="flex:1 1 560px;min-width:0;position:relative;height:820px;background:linear-gradient(180deg,#F6F7F9 0%,#E6EAEE 100%);border:1px solid rgba(255,255,255,.9);border-radius:28px;overflow:hidden">
 <canvas ref="{{ cvRef }}" aria-label="Ticarethane Dudullu Betonarme 3B Modeli" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab"></canvas>
+<div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:#1b2233 url({{ pstSrc }}) center/cover no-repeat;opacity:{{ pstOp }};transition:opacity .35s"></div>
 <div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden">
 <sc-for list="{{ zLines }}" as="l" hint-placeholder-count="0"><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.w }};height:1px;background:#1B1B1D;opacity:{{ l.o }};transform-origin:0 50%;transform:rotate({{ l.a }})"></div><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.d }};height:{{ l.d }};margin:{{ l.dm }};border-radius:50%;background:#1B1B1D;box-shadow:0 0 0 1px rgba(255,255,255,.9)"></div></sc-for>
 <sc-for list="{{ zLabels }}" as="z" hint-placeholder-count="0"><span style="position:absolute;left:{{ z.x }};top:{{ z.y }};transform:translate(-50%,-50%);padding:1px 6px;border-radius:6px;background:{{ z.bg }};color:{{ z.fg }};font:700 {{ z.fs }} Inter,Arial,sans-serif;white-space:nowrap;letter-spacing:.3px">{{ z.t }}</span></sc-for>
@@ -1177,6 +1182,7 @@ renderVals() {
 _boot() {
 if (this._booted) return;
 this._booted = true;
+this.state = Object.assign({ mim: true, gece: true, mimLoad: true }, this.state || {});
 this.st = {}; this.sel = {}; this.M = null; this.V = null; this.area = {}; this.tot = {};
 this._cvRef = (el) => this._attach(el);
 }
@@ -1208,20 +1214,20 @@ return kvDecode(m);
 if (!g) return;
 const v = kvCreate(el, this.M, g, KV_ZN.zones);
 if (!v) { this.setState({ err: 'Tarayıcınız 3B Görüntülemeyi (WebGL2) Desteklemiyor' }); return; }
-this.V = v;
+this.V = v; if ((this.state || {}).mim !== false) v.V.mim = true;
 v.onClickCell = (c) => this._click(c);
 v.onSpinStop = () => this.setState({ spin: false });
 v.onFrame = () => { if (this._fq) return; this._fq = true; setTimeout(() => { this._fq = false; this.setState({ cam: ((this.state && this.state.cam) || 0) + 1 }); }, 0); };
 this._view();
 this._sync();
-this._mimCam(); this._mim(true, true);
+if ((this.state || {}).mim !== false) { this._mimCam(); this._mim(true, (this.state || {}).gece !== false); }
 this.setState({ ready: true });
 }).catch((e) => { this.setState({ err: 'Model Yüklenemedi' }); });
 }
 componentWillUnmount() { if (this.V) this.V.destroy(); }
 _mimCam() { const C = this.V.V; C.yaw = 2.42; C.pitch = 0.40; C.dist = this._cv && this._cv.clientWidth < 700 ? 760 : 480; C.tgt = [208, 150, 18]; }
 _mim(on, gece) { const s = this.state = Object.assign({}, this.state || {}); s.mim = !!on; if (!this.V) return; const V = this.V, ilk = on && !this._mimOk; this.setState({ mim: !!on, gece: !!gece, mimLoad: !!ilk, mimErr: false });
-const run = () => V.mimari(on, gece).then(() => { if (on) this._mimOk = true; this.setState({ mimLoad: false }); }, () => { this.setState({ mim: false, mimLoad: false, mimErr: true }); setTimeout(() => this.setState({ mimErr: false }), 4000); });
+const run = () => V.mimari(on, gece).then(() => new Promise((k) => (ilk ? requestAnimationFrame(() => requestAnimationFrame(k)) : k()))).then(() => { if (on) this._mimOk = true; this.setState({ mimLoad: false }); }, () => { this.setState({ mim: false, mimLoad: false, mimErr: true }); setTimeout(() => this.setState({ mimErr: false }), 4000); });
 if (ilk) setTimeout(run, 60); else run(); }
 _save() { try { window.localStorage.setItem('kesit3d_v6', JSON.stringify(this.st)); } catch (e) {} }
 _applyPlan(st, plan) { Object.keys(plan.it || {}).forEach((k) => { const v = plan.it[k][1]; if (v) st[k] = v; else delete st[k]; }); }
@@ -1387,10 +1393,11 @@ return {
 visChips, ghostOn: s.ghost ? 'true' : 'false', ghostBg: s.ghost ? '#1B1B1D' : '#FFFFFF', ghostFg: s.ghost ? '#FFFFFF' : '#1B2433', toggleGhost: () => this._set({ ghost: !s.ghost }), explode: s.explode || 0, setExplode: (e) => this._set({ explode: parseFloat(e.target.value) }),
 zLabels, zLines,
 cvRef: this._cvRef,
-loading: !s.ready || !!s.mimLoad || !!s.mimErr, loadMsg: s.err || (s.mimErr ? 'Tamamlanmış Model Açılamadı' : (s.mimLoad ? '3B Model Yükleniyor…' : '3B Model Yükleniyor…')),
+pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/5944f4cf72b1a474bd48d1f723e6e1cb.webp' : 'assets/2103bccb5578b43459bf617d60a298c4.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
+loading: !!s.err || !!s.mimErr || (!s.mim && !s.ready), loadMsg: s.err || (s.mimErr ? 'Tamamlanmış Model Açılamadı' : (s.mimLoad ? '3B Model Yükleniyor…' : '3B Model Yükleniyor…')),
 cpDisp: s.mim ? 'none' : 'flex', insSel: s.mim ? 'false' : 'true', mimSel: s.mim ? 'true' : 'false', insBg: s.mim ? '#1B1B1D' : '#FF6A13', mimBg: s.mim ? '#FF6A13' : '#1B1B1D', bnOn: s.mim ? 'none' : 'block', gcOn: s.mim && s.gece ? 'inline' : 'none', gnOn: s.mim && !s.gece ? 'inline' : 'none',
 insGo: () => { if (!s.mim) return; const a = this._mimA; this._mimA = false; this._mim(false); if (a) { this._tlSel = null; this._onTlDate(Date.now()); } },
-mimGo: () => { if (!this.V) return; if (s.mim) { this._mim(true, !s.gece); return; } this._mimCam(); this._mim(true, true); },
+mimGo: () => { if (!this.V) { this.setState({ mim: true, gece: true }); return; } if (s.mim) { this._mim(true, !s.gece); return; } this._mimCam(); this._mim(true, true); },
 sums, modeChips, blkChips,
 spinBg: s.spin ? '#1B1B1D' : '#FFFFFF', spinFg: s.spin ? '#FFFFFF' : '#1B2433',
 onPlanFile: (e) => this._onFile(e),
