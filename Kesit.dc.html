@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>4D İlerleme</title>
 <script src="./support.js?v=2026122102"></script>
-<link rel="preload" as="image" href="assets/5944f4cf72b1a474bd48d1f723e6e1cb.webp" media="(max-width: 739px), (min-width: 976px) and (max-width: 1115px)">
-<link rel="preload" as="image" href="assets/2103bccb5578b43459bf617d60a298c4.webp" media="(min-width: 740px) and (max-width: 975px), (min-width: 1116px)">
+<link rel="preload" as="image" href="assets/cfd06eedc7679b467a8774f80b9663d7.webp" media="(max-width: 739px), (min-width: 976px) and (max-width: 1115px)">
+<link rel="preload" as="image" href="assets/c4180a784b9f6b06d929b22e0a65df9b.webp" media="(min-width: 740px) and (max-width: 975px), (min-width: 1116px)">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/055b957a542edccb36a11abcf9a789dc.json">
-<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/f2ed6792bdc43597f292336ba991e7ca.json">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/abbf66d87291cb726477a1c4bd2fd457.json">
 </head>
 <body>
 <x-dc>
@@ -150,7 +150,7 @@ body{margin:0}
 <canvas ref="{{ cvRef }}" aria-label="Ticarethane Dudullu Betonarme 3B Modeli" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab"></canvas>
 <div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:#1b2233 url({{ pstSrc }}) center/cover no-repeat;opacity:{{ pstOp }};transition:opacity .35s"></div>
 <div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden">
-<sc-for list="{{ zLines }}" as="l" hint-placeholder-count="0"><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.w }};height:1px;background:#1B1B1D;opacity:{{ l.o }};transform-origin:0 50%;transform:rotate({{ l.a }})"></div><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.d }};height:{{ l.d }};margin:{{ l.dm }};border-radius:50%;background:#1B1B1D;box-shadow:0 0 0 1px rgba(255,255,255,.9)"></div></sc-for>
+<sc-for list="{{ zLines }}" as="l" hint-placeholder-count="0"><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.w }};height:1px;background:{{ l.c }};opacity:{{ l.o }};transform-origin:0 50%;transform:rotate({{ l.a }})"></div><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.d }};height:{{ l.d }};margin:{{ l.dm }};border-radius:50%;background:#1B1B1D;box-shadow:0 0 0 1px rgba(255,255,255,.9)"></div></sc-for>
 <sc-for list="{{ zLabels }}" as="z" hint-placeholder-count="0"><span style="position:absolute;left:{{ z.x }};top:{{ z.y }};transform:translate(-50%,-50%);padding:1px 6px;border-radius:6px;background:{{ z.bg }};color:{{ z.fg }};font:700 {{ z.fs }} Inter,Arial,sans-serif;white-space:nowrap;letter-spacing:.3px">{{ z.t }}</span></sc-for>
 </div>
 <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font:600 14px Inter,Arial,sans-serif;color:#5A6572;pointer-events:none">{{ loadMsg }}</div></sc-if>
@@ -366,7 +366,7 @@ uniform sampler2D uZn; uniform sampler2D uSt;
 uniform int uNZ;
 uniform int uMaxL; uniform int uOnlyL; uniform int uMask; uniform int uMode; uniform int uGhost; uniform int uPass; uniform int uPre;
 uniform sampler2D uZm0; uniform sampler2D uZm1; uniform vec2 uZMin; uniform float uZCell;
-uniform vec3 uEye;
+uniform vec3 uEye; uniform float uNt;
 out vec4 o;
 // gerçekçi beton yüzeyi: değer gürültüsü
 float kh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -475,7 +475,8 @@ void main(){
   vec3 c = col * dl * mix(0.90, 1.04, up);
   if (vT != 4 && vT != 5 && n.z > 0.7) { vec3 H = normalize(L1 + V); c += vec3(1.0, 0.98, 0.94) * pow(max(dot(n, H), 0.0), 36.0) * 0.07; }
   float dist = length(uEye - vW);
-  c = mix(c, vec3(0.91, 0.92, 0.94), clamp((dist - 380.0) / 900.0, 0.0, 0.45));
+  if (uNt < 0.0) c = mix(c, vec3(0.91, 0.92, 0.94), clamp((dist - 380.0) / 900.0, 0.0, 0.45));
+  else if (uNt > 0.5) c *= (paint && gst > 0 && gst < 7) ? vec3(1.0, 1.0, 1.02) : vec3(0.74, 0.77, 0.87);
   if (uPass == 1) {
     float rim = 1.0 - abs(dot(n, V));
     o = vec4(mix(vec3(0.62, 0.68, 0.76), c, 0.35), 0.04 + 0.11 * rim);
@@ -508,11 +509,11 @@ const KV_FSN = ['if (vL > uMaxL) discard;', 'if (uOnlyL >= 0 && vL != uOnlyL) di
 
 // ---- mimari tamamlanmış hal: cephe, çatı otoparkı, araçlar, peyzaj, yol, gölge ve gece aydınlatması ----
 // Yerleşim (park yerleri, çatı üniteleri, yeşil alan, parsel) kat planlarından gelir; ayrı dosyadan, ilk açılışta yüklenir.
-const KV_MIM_URL = 'assets/f2ed6792bdc43597f292336ba991e7ca.json';
+const KV_MIM_URL = 'assets/abbf66d87291cb726477a1c4bd2fd457.json';
 const KM_G = [-117, -160, 640], KM_R = [0, -4, 374];
 const KM_COM = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
-uniform float uN; uniform vec3 uEye; uniform sampler2D uGl; uniform highp sampler2DShadow uSh; uniform mat4 uLM;
+uniform float uN; uniform vec3 uEye; uniform sampler2D uGl; uniform highp sampler2DShadow uSh; uniform mat4 uLM; uniform vec4 uFz; uniform vec4 uLt; uniform vec4 uMa; uniform float uOv; // blok bazında (A,B,C): cephe yüksekliği, iç aydınlatma, bitmiş yüzey
 const vec3 SUN = vec3(0.704, 0.372, 0.605);
 float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + vec2(1., 1.)), f.x), f.y); }
@@ -526,7 +527,7 @@ vec3 lit(vec3 c, vec3 n, vec3 w, float ao, float k){
   vec3 day = mix(vec3(0.47, 0.46, 0.44), vec3(0.60, 0.67, 0.78), up) * ao + vec3(1.06, 0.97, 0.83) * s * 0.72;
   vec3 g = glow(w.xy); bool roof = w.z > 38.0;
   vec3 nt = mix(vec3(0.25, 0.26, 0.325), vec3(0.37, 0.42, 0.55), up) * ao;
-  nt += (roof ? vec3(1.0, 0.90, 0.72) * g.g * 0.80 : vec3(1.0, 0.92, 0.78) * g.r * 1.45 * exp(-max(w.z - (w.y < 84.0 ? 26.7 : 11.0), 0.0) * 0.06)) * k * (0.35 + 0.65 * up);
+  nt += (roof ? vec3(1.0, 0.90, 0.72) * g.g * 0.80 : vec3(1.0, 0.90, 0.74) * g.g * 1.0 * step(w.z, 37.0) + vec3(1.0, 0.92, 0.78) * g.r * 1.45 * uOv * exp(-max(w.z - (w.y < 84.0 ? 26.7 : 11.0), 0.0) * 0.06)) * k * (0.35 + 0.65 * up);
   return c * mix(day, nt, uN);
 }
 vec3 fin(vec3 c, vec3 w){ float d = length(uEye - w); vec3 v = normalize(w - uEye); c = mix(c, sky(vec3(v.xy, 0.02)), 1.0 - exp(-max(d - 350.0, 0.0) / mix(2600.0, 1500.0, uN))); c = c * (1.0 + 0.16 * c) / (1.0 + 0.20 * c * c); return pow(c, vec3(0.96)); }
@@ -535,10 +536,10 @@ const KM_VM = `#version 300 es
 in vec3 aP; in float aL; in float aT; uniform mat4 uMVP; uniform vec3 uO; uniform float uQ; out vec3 vW; out float vT;
 void main(){ vW = uO + aP * uQ; vT = aT; gl_Position = uMVP * vec4(vW, 1.0); }`;
 const KM_FM = KM_COM + `in vec3 vW; in float vT; out vec4 o; uniform sampler2D uGr; uniform sampler2D uRf;
-void main(){ vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(n, uEye - vW) < 0.0) n = -n; vec3 c; float ao = 1.0;
+void main(){ int b_ = vW.y < 97.0 ? 0 : (vW.x >= 214.0 ? 2 : 1); float al = uMa[b_]; if (al < 0.004) discard; vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(n, uEye - vW) < 0.0) n = -n; vec3 c; float ao = 1.0;
   if (n.z > 0.8) { c = vW.z > 38.0 ? texture(uRf, (vW.xy - vec2(0.0, -4.0)) / 374.0).rgb : texture(uGr, (vW.xy - vec2(-117.0, -160.0)) / 640.0).rgb; c *= 0.93 + 0.14 * ns(vW.xy * 0.35); }
   else { c = vec3(0.80, 0.79, 0.77) * (0.95 + 0.1 * ns(vec2(vW.x + vW.y, vW.z) * 0.6)); ao = 0.85; if (n.z < -0.5) ao = 0.55; }
-  o = vec4(fin(lit(c, n, vW, ao, 1.0), vW), 1.0); }`;
+  o = vec4(fin(lit(c, n, vW, ao, 1.0), vW), al); }`;
 const KM_VF = `#version 300 es
 in vec3 aP; in vec2 aU; in vec3 aN; in vec4 aD; uniform mat4 uMVP; out vec3 vW; out vec2 vU; out vec3 vN; out vec4 vD;
 void main(){ vW = aP; vU = aU; vN = aN; vD = aD; gl_Position = uMVP * vec4(aP, 1.0); }`;
@@ -567,19 +568,19 @@ vec3 pat(int T, float u, float v){ float L = vD.z, H = vU.y; vec3 c = WH; em = v
     if (T == 8) { float a = (u - cw) / (L - 2.0 * cw); if (a < 0.17 || a > 0.83) { c = LG * 1.10; float d = a < 0.5 ? a : 1.0 - a; if (v < 2.3 && d > 0.05 && d < 0.05 + 1.1 / L) c = WH; em = c * 0.10; return c; } float hh = v / (H - 1.6); c = mix(vec3(0.16, 0.12, 0.11), vec3(0.055, 0.055, 0.065), hh); if (abs(hh - 0.10 - 0.55 * (a - 0.17)) < 0.035) c = vec3(0.42, 0.17, 0.09); em = vec3(1.0, 0.80, 0.55) * (0.22 - 0.15 * hh); return c; }
     c = inT; rf = 0.55; em = mix(inT * 1.5, vec3(1.0, 0.985, 0.95), 0.62) * 1.05; float gw = (L - 2.0 * cw) / 4.0, g = mod(u - cw, gw); if (g < 0.055 || g > gw - 0.055 || abs(v - (H - 1.62) * 0.42) < 0.06 || v < 0.10) { c = vec3(0.07); em *= 0.10; rf = 0.0; } return c; }
   if (T == 3) return WH; if (T == 7) return LG * 1.12; return LG * 0.96; }
-void main(){ vec3 n = normalize(vN); int T = int(vD.x + 0.5); float u = vU.x, v = vW.z - vD.y, L = vD.z, H = vU.y;
+void main(){ int TT = int(vD.x + 0.5); int T = TT % 16, b_ = TT / 16; if (vW.z > uFz[b_]) discard; vec3 n = normalize(vN); float u = vU.x, v = vW.z - vD.y, L = vD.z, H = vU.y;
   vec2 q = vec2((u - 0.48) / max(L - 0.96, 0.1), (v - H + 1.62) / 1.44); float nm_ = floor(vD.w + 0.5); vec2 cell = vec2(mod(nm_, 2.0), 15.0 - floor(nm_ / 2.0)); float asp = (L - 0.96) / 1.44 / 8.0; float ks = max(1.0, 0.66 / asp); q.x = (q.x - 0.5) * asp * ks + 0.5; q.y = (q.y - 0.5) * ks + 0.5;
   sgT = texture(uSg, (cell + clamp(q, 0.005, 0.995)) / vec2(2.0, 16.0)); if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || (T != 2 && T != 8)) sgT = vec4(0.0);
   float ii = mod(floor(nm_ * 1.7 + vD.y + floor(vW.x * 0.0)), 8.0); vec2 z = vec2((u - 0.48) / max(L - 0.96, 0.1), v / max(H - 1.62, 0.1)); inT = texture(uIn, vec2((ii + clamp(z.x, 0.01, 0.99)) / 8.0, clamp(z.y, 0.01, 0.99))).rgb;
   vec2 dx = vec2(dFdx(u), dFdx(v)), dy = vec2(dFdy(u), dFdy(v)); vec3 c = vec3(0.0), E = vec3(0.0); float F = 0.0;
-  if (n.z > 0.5) { c = T == 4 ? vec3(0.60, 0.60, 0.61) : (T == 9 ? vec3(0.42, 0.43, 0.44) : WH); } else { for (int i = 0; i < 6; i++) { vec2 o_ = vec2(float(i % 3) - 1.0, float(i / 3) - 0.5) * vec2(0.36, 0.5); vec2 p = vec2(u, v) + dx * o_.x + dy * o_.y; c += pat(T, clamp(p.x, 0.001, L - 0.001), p.y); E += em; F += rf; } c /= 6.0; E /= 6.0; F /= 6.0; }
+  if (T == 10) { c = vec3(0.40, 0.33, 0.26) * (0.80 + 0.4 * ns(vW.xy * 0.25 + vW.z)); } else if (n.z > 0.5) { c = T == 4 ? vec3(0.60, 0.60, 0.61) : (T == 9 ? vec3(0.42, 0.43, 0.44) : WH); } else { for (int i = 0; i < 6; i++) { vec2 o_ = vec2(float(i % 3) - 1.0, float(i / 3) - 0.5) * vec2(0.36, 0.5); vec2 p = vec2(u, v) + dx * o_.x + dy * o_.y; c += pat(T, clamp(p.x, 0.001, L - 0.001), p.y); E += em; F += rf; } c /= 6.0; E /= 6.0; F /= 6.0; }
   vec3 col = lit(c, n, vW, 1.0, 0.8);
   if (F > 0.01) { vec3 w = normalize(vW - uEye); float fr = 0.08 + 0.50 * pow(1.0 - abs(dot(w, n)), 3.0); col = mix(col, sky(vec3(reflect(w, n).xy, abs(w.z))) * mix(0.85, 0.5, uN), fr * F); }
-  col += E * uN;
+  col += E * uN * uLt[b_];
   o = vec4(fin(col, vW), 1.0); }`;
 const KM_VI = `#version 300 es
-in vec4 aP; in vec3 aN; in vec4 iP; in vec4 iS; in vec4 iC; uniform mat4 uMVP; out vec3 vW; out vec3 vN; out vec4 vC; out float vK; out vec3 vL;
-void main(){ float c = cos(iP.w), s = sin(iP.w); vec3 q = aP.xyz * iS.xyz; vW = vec3(q.x * c - q.y * s, q.x * s + q.y * c, q.z) + iP.xyz; vec3 n = aN / max(iS.xyz, vec3(0.01)); vN = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z); vC = iC; vK = aP.w; vL = aP.xyz * iS.xyz; gl_Position = uMVP * vec4(vW, 1.0); }`;
+in vec4 aP; in vec3 aN; in vec4 iP; in vec4 iS; in vec4 iC; uniform mat4 uMVP; uniform float uPb[5]; out vec3 vW; out vec3 vN; out vec4 vC; out float vK; out vec3 vL;
+void main(){ float c = cos(iP.w), s = sin(iP.w); vec3 q = aP.xyz * iS.xyz; vW = vec3(q.x * c - q.y * s, q.x * s + q.y * c, q.z) + iP.xyz; vec3 n = aN / max(iS.xyz, vec3(0.01)); vN = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z); vC = iC; vK = aP.w; vL = aP.xyz * iS.xyz; int g_ = int(iS.w * 0.5); gl_Position = uPb[g_] > iS.w - float(g_) * 2.0 ? uMVP * vec4(vW, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`;
 const KM_FI = KM_COM + `in vec3 vW; in vec3 vN; in vec4 vC; in float vK; in vec3 vL; out vec4 o;
 void main(){ vec3 n = normalize(vN); int k = int(vK + 0.5); vec3 c = vC.rgb; vec3 e = vec3(0.0); float ao = 1.0; vec3 v = normalize(vW - uEye);
   if (k == 1) c = vec3(0.09, 0.11, 0.14); else if (k == 2) c = vec3(0.07); else if (k == 3) { c = vec3(0.95); e = vec3(1.0, 0.95, 0.8) * vC.a; } else if (k == 4) { c = vec3(0.6, 0.05, 0.03); e = vec3(0.9, 0.06, 0.03) * vC.a; }
@@ -606,7 +607,7 @@ out vec2 vP; void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_
 const KM_FS = KM_COM + `in vec2 vP; out vec4 o; uniform vec3 uFw; uniform vec3 uRt; uniform vec3 uUp;
 void main(){ vec3 d = normalize(uFw + uRt * vP.x + uUp * vP.y); vec3 c = sky(d); if (uN > 0.5 && d.z > 0.03) { vec2 q = d.xy / d.z * 40.0; float h = h1(floor(q)); if (h > 0.985) c += 0.35 * smoothstep(0.25, 0.0, length(fract(q) - 0.5)); } o = vec4(c, 1.0); }`;
 const KM_VL = `#version 300 es
-in vec4 aP; in vec3 aC; uniform mat4 uMVP; uniform float uPx; out vec3 vC; void main(){ gl_Position = uMVP * vec4(aP.xyz, 1.0); gl_PointSize = clamp(uPx * aP.w / gl_Position.w, 2.0, 46.0); vC = aC; }`;
+in vec4 aP; in vec3 aC; in float aK; uniform mat4 uMVP; uniform float uPx; uniform float uPb[5]; out vec3 vC; void main(){ int g_ = int(aK * 0.5); gl_Position = uPb[g_] > aK - float(g_) * 2.0 ? uMVP * vec4(aP.xyz, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = clamp(uPx * aP.w / gl_Position.w, 2.0, 46.0); vC = aC; }`;
 const KM_FL = `#version 300 es
 precision highp float; in vec3 vC; out vec4 o; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = max(0.0, 1.0 - r); o = vec4(vC * (a * a * 0.55 + smoothstep(0.32, 0.12, r)), 1.0); }`;
 const KM_VT = `#version 300 es
@@ -614,7 +615,7 @@ in vec3 aP; in vec2 aU; in vec3 aN; uniform mat4 uMVP; out vec3 vW; out vec2 vU;
 const KM_FT = KM_COM + `in vec3 vW; in vec2 vU; in vec3 vN; out vec4 o; uniform sampler2D uTx;
 void main(){ if (dot(vN, uEye - vW) < 0.0) discard; vec4 t = texture(uTx, vU); if (t.a < 0.4) discard; vec3 c = t.rgb; bool roof = vW.z > 40.25; if (roof && min(c.r, min(c.g, c.b)) > 0.8 && uN < 0.5) c = vec3(0.19, 0.25, 0.36); vec3 e = roof ? c * (c.g > 0.8 ? 1.05 : (c.g < 0.3 ? 0.85 : 0.06)) : (c.r > 0.8 ? vec3(0.30) : c * 0.40); o = vec4(fin(lit(c, normalize(vN), vW, 1.0, 0.5) + e * uN, vW), 1.0); }`;
 const KM_VD = `#version 300 es
-in vec3 aP; uniform mat4 uMVP; void main(){ gl_Position = uMVP * vec4(aP, 1.0); }`;
+in vec3 aP; in vec4 aD; uniform mat4 uMVP; uniform vec4 uFz; void main(){ gl_Position = aP.z > uFz[int(aD.x + 0.5) / 16] + 13.0 ? vec4(2.0, 2.0, 2.0, 1.0) : uMVP * vec4(aP, 1.0); }`;
 const KM_FD = `#version 300 es
 precision highp float; void main(){}`;
 
@@ -627,11 +628,11 @@ function kmIn(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.
 function kvMimari(gl, sh, m, geo, D) {
   let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
   const mk = (v, f, at) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); at.forEach((a, i) => { if (a) gl.bindAttribLocation(p, i, a); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = { p }; ['uMVP', 'uO', 'uQ', 'uN', 'uEye', 'uGl', 'uSh', 'uLM', 'uGr', 'uRf', 'uFw', 'uRt', 'uUp', 'uPx', 'uTx', 'uSg', 'uIn'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); }); return u; };
+    const u = { p }; ['uMVP', 'uO', 'uQ', 'uN', 'uEye', 'uGl', 'uSh', 'uLM', 'uGr', 'uRf', 'uFw', 'uRt', 'uUp', 'uPx', 'uTx', 'uSg', 'uIn', 'uFz', 'uLt', 'uMa', 'uOv', 'uPb'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); }); return u; };
   const vb = (arr, attrs, stride) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); attrs.forEach(([loc, n, off, div]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, stride * 4, off * 4); if (div) gl.vertexAttribDivisor(loc, div); }); return b; };
   const O = m.origin, q = m.q;
-  const PM = mk(KM_VM, KM_FM, ['aP', 'aL', 'aT']), PF = mk(KM_VF, KM_FF, ['aP', 'aU', 'aN', 'aD']), PI = mk(KM_VI, KM_FI, ['aP', 'aN', 'iP', 'iS', 'iC']), PG = mk(KM_VG, KM_FG, ['aP']), PS = mk(KM_VS, KM_FS, []), PL = mk(KM_VL, KM_FL, ['aP', 'aC']), PT = mk(KM_VT, KM_FT, ['aP', 'aU', 'aN']);
-  const DM = mk(KM_VM, '#version 300 es\nprecision highp float; in vec3 vW; in float vT; void main(){}', ['aP', 'aL', 'aT']), DF = mk(KM_VD, KM_FD, ['aP']), DI = mk(KM_VI, KM_FD, ['aP', 'aN', 'iP', 'iS', 'iC']);
+  const PM = mk(KM_VM, KM_FM, ['aP', 'aL', 'aT']), PF = mk(KM_VF, KM_FF, ['aP', 'aU', 'aN', 'aD']), PI = mk(KM_VI, KM_FI, ['aP', 'aN', 'iP', 'iS', 'iC']), PG = mk(KM_VG, KM_FG, ['aP']), PS = mk(KM_VS, KM_FS, []), PL = mk(KM_VL, KM_FL, ['aP', 'aC', 'aK']), PT = mk(KM_VT, KM_FT, ['aP', 'aU', 'aN']);
+  const DM = mk(KM_VM, '#version 300 es\nprecision highp float; in vec3 vW; in float vT; void main(){}', ['aP', 'aL', 'aT']), DF = mk(KM_VD, KM_FD, ['aP', '', '', 'aD']), DI = mk(KM_VI, KM_FD, ['aP', 'aN', 'iP', 'iS', 'iC']);
   // --- betonarme modelden dışarıdan görünen kısım ---
   const f6 = [0, 1, 2].map((b) => KV_FAC.find((f) => f.L === 6 && f.b === b).p), f8 = [0, 1, 2].map((b) => KV_FAC.find((f) => f.L === 8 && f.b === b).p);
   const nv = geo.Lv.length, inn = new Uint8Array(nv);
@@ -645,9 +646,9 @@ function kvMimari(gl, sh, m, geo, D) {
   const mp = new Int32Array(nv).fill(-1), mv = []; const mi = new Uint32Array(idx.length); idx.forEach((v, i) => { if (mp[v] < 0) { mp[v] = mv.length / 5; mv.push(geo.P[v * 3], geo.P[v * 3 + 1], geo.P[v * 3 + 2], geo.Lv[v], geo.Ty[v]); } mi[i] = mp[v]; });
   const vaM = gl.createVertexArray(); gl.bindVertexArray(vaM); vb(new Float32Array(mv), [[0, 3, 0], [1, 1, 3], [2, 1, 4]], 5); const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mi, gl.STATIC_DRAW); gl.bindVertexArray(null);
   // --- cephe ---
-  const fd = []; const RAD = Math.hypot;
-  const wall = (a, b, z0, z1, T, nm, off, uv) => { const L = RAD(b[0] - a[0], b[1] - a[1]); if (L < 0.02) return; const n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], w = off === undefined ? 0.12 : off, H = z1 - z0; const A = [a[0] + n[0] * w, a[1] + n[1] * w], B = [b[0] + n[0] * w, b[1] + n[1] * w]; [[A, z0, 0], [B, z0, L], [B, z1, L], [A, z0, 0], [B, z1, L], [A, z1, 0]].forEach(([p, z, u]) => fd.push(p[0], p[1], z, u, H, n[0], n[1], 0, T, z0, L, nm || 0)); };
-  const flat = (t, z, T) => t.forEach((p) => fd.push(p[0], p[1], z, 0, 0, 0, 0, 1, T, z, 1, 0));
+  const fd = []; const RAD = Math.hypot; let cb = 0; // işlenen blok
+  const wall = (a, b, z0, z1, T, nm, off, uv) => { const L = RAD(b[0] - a[0], b[1] - a[1]); if (L < 0.02) return; const n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], w = off === undefined ? 0.12 : off, H = z1 - z0; const A = [a[0] + n[0] * w, a[1] + n[1] * w], B = [b[0] + n[0] * w, b[1] + n[1] * w]; [[A, z0, 0], [B, z0, L], [B, z1, L], [A, z0, 0], [B, z1, L], [A, z1, 0]].forEach(([p, z, u]) => fd.push(p[0], p[1], z, u, H, n[0], n[1], 0, T + cb * 16, z0, L, nm || 0)); };
+  const flat = (t, z, T) => t.forEach((p) => fd.push(p[0], p[1], z, 0, 0, 0, 0, 1, T + cb * 16, z, 1, 0));
   const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   // dükkan adları: ilk 7 C Blok kuzey, sonraki 7 B Blok kuzey (referans görseldeki sıra), kalanı genel
   const NM = ['AHŞAP', 'YAPI MALZEMELERİ', 'HIRDAVAT', '3.BK GİRİŞİ', 'AKSESUAR', 'ÇELİK', 'YAPI TİCARET', 'YAPI MARKET', 'HIRDAVAT', '3.BK GİRİŞİ', 'NALBUR', 'METAL', 'VİTRİFİYE', '4.BK GİRİŞİ', '2.BK GİRİŞİ', 'ZEMİN KAT GİRİŞİ', 'BOYA', 'SERAMİK', 'ELEKTRİK', 'ALÜMİNYUM', 'İZOLASYON', 'PARKE', 'KAPI PENCERE', 'TESİSAT', 'AYDINLATMA', 'MOBİLYA', 'MERMER', 'MAKİNE', 'CAM', 'BANYO', 'OTOMASYON', 'MUTFAK'];
@@ -657,7 +658,7 @@ function kvMimari(gl, sh, m, geo, D) {
   const mids = (a, b, z0, z1) => { const L = RAD(b[0] - a[0], b[1] - a[1]); if (L < 3) { wall(a, b, z0, z1, 4); return; } const n = Math.max(1, Math.round(L / 7.9)); for (let i = 0; i < n; i++) wall(lerp(a, b, i / n), lerp(a, b, (i + 1) / n), z0, z1, 1, i); };
   const each = (P, fn) => { for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = RAD(b[0] - a[0], b[1] - a[1]); if (L > 0.02) fn(a, b, L, (b[1] - a[1]) / L, -(b[0] - a[0]) / L); } };
   const DK = 134.5; // 2.BK avlu platformunun kuzey sınırı
-  [1, 2].forEach((b) => {
+  [1, 2].forEach((b) => { cb = b;
     each(f6[b], (a, c, L, nx, ny) => { const north = ny > 0.8 && a[1] > 230 && L > 30;
       if (north) { seq(a, c, 10.7, 18.7, b === 2 ? [[1, 2, 0], [1, 2, 1], [1, 2, 2], [1.8, 8, 3], [1, 2, 4], [1, 2, 5], [1, 2, 6]] : [[0.65, 7, 0], [1.05, 2, 7], [1.05, 2, 8], [1.85, 8, 9], [1.05, 2, 10], [1.05, 2, 11], [1.05, 2, 12]]); seq(a, c, 18.7, 26.7, b === 2 ? [[1, 1, 1], [1, 1, 2], [1, 1, 3], [1.8, 1, 4], [1, 1, 5], [1, 1, 6], [1, 1, 7]] : [[0.65, 1, 1], [1.05, 1, 2], [1.05, 1, 3], [1.85, 1, 4], [1.05, 1, 5], [1.05, 1, 6], [1.05, 1, 7]]); }
       else if (Math.abs(nx) > 0.9 && L > 6) { const up = nx > 0, cut_ = (y) => [a[0] + (c[0] - a[0]) * (y - a[1]) / (c[1] - a[1]), y], lo = Math.min(a[1], c[1]), hi = Math.max(a[1], c[1]); const gate = (p, q_) => (Math.min(p[1], q_[1]) <= 184 && Math.max(p[1], q_[1]) > 184 ? 13 : 0); shops(a, c, 10.7, 18.7, gate);
@@ -666,7 +667,7 @@ function kvMimari(gl, sh, m, geo, D) {
       const top = Math.max(...f8[b].map((p) => p[1])); if ((a[1] + c[1]) / 2 > top + 0.2) { wall(a, c, 26.7, 27.9, 4, 0, 0.30); wall(c, a, 26.7, 27.9, 4, 0, -0.10); const n = [nx, ny], k = (p, d) => [p[0] + n[0] * d, p[1] + n[1] * d]; flat([k(a, 0.30), k(c, 0.30), k(c, 0.10), k(a, 0.30), k(c, 0.10), k(a, 0.10)], 27.9, 4); } });
     each(f8[b], (a, c, L) => wall(a, c, 26.7, 38.9, L < 1.7 ? 3 : 0, 0, 0.32)); });
   // A Blok: kuzeyde 2.BK kotunda dükkanlar + iki sıra; güneyde ZK kotunda dükkanlar + ahşap kanatlı / tek sıra üst kat
-  each(f6[0], (a, c, L, nx, ny) => { const my = (a[1] + c[1]) / 2; if (ny > 0.8 && my > 78) { wall(a, c, 10.7, 18.7, 4); shops(a, c, 18.7, 26.7, (p, q_) => { const x0 = Math.min(p[0], q_[0]), x1 = Math.max(p[0], q_[0]); return [112, 291].some((x) => x0 <= x && x1 > x) ? 14 : 0; }); } else wall(a, c, 10.7, 26.66, 4); });
+  cb = 0; each(f6[0], (a, c, L, nx, ny) => { const my = (a[1] + c[1]) / 2; if (ny > 0.8 && my > 78) { wall(a, c, 10.7, 18.7, 4); shops(a, c, 18.7, 26.7, (p, q_) => { const x0 = Math.min(p[0], q_[0]), x1 = Math.max(p[0], q_[0]); return [112, 291].some((x) => x0 <= x && x1 > x) ? 14 : 0; }); } else wall(a, c, 10.7, 26.66, 4); });
   let endA = null;
   each(f8[0], (a, c, L, nx, ny) => { const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2;
     if (my > 78 && ny > 0.8) wall(a, c, 26.7, 38.9, L < 1.7 ? 3 : 0, 0, 0.32);
@@ -678,7 +679,9 @@ function kvMimari(gl, sh, m, geo, D) {
     else if (Math.abs(nx) > 0.9 && L > 8) { shops(a, c, 26.7, 32.2); wall(a, c, 32.2, 38.9, 6, 0, 0.32); }
     else wall(a, c, my > 70 ? 18.7 : 26.7, 38.9, 3, 0, 0.32); });
   // korkuluk
-  [0, 1, 2].forEach((b) => each(f8[b], (a, c, L, nx, ny) => { const k = (p, d) => [p[0] + nx * d, p[1] + ny * d]; wall(a, c, 38.9, 40.1, 3, 0, 0.34); wall(c, a, 38.7, 40.1, 3, 0, 0.30); flat([k(a, 0.34), k(c, 0.34), k(c, -0.30), k(a, 0.34), k(c, -0.30), k(a, -0.30)], 40.1, 3); }));
+  [0, 1, 2].forEach((b) => { cb = b; each(f8[b], (a, c, L, nx, ny) => { const k = (p, d) => [p[0] + nx * d, p[1] + ny * d]; wall(a, c, 38.9, 40.1, 3, 0, 0.34); wall(c, a, 38.7, 40.1, 3, 0, 0.30); flat([k(a, 0.34), k(c, 0.34), k(c, -0.30), k(a, 0.34), k(c, -0.30), k(a, -0.30)], 40.1, 3); }); });
+  // hafriyat çukuru: bina yükselmeden önce zeminde görünür
+  cb = 3; flat(D.pit, 1.9, 10); D.bp.forEach((a, i) => { const b = D.bp[(i + 1) % D.bp.length]; wall(b, a, 1.9, Math.min(kmZ(a[0], a[1]), kmZ(b[0], b[1])) + 0.05, 10, 0, 0); }); cb = 2;
   D.deck.forEach((d) => { flat(d.t, d.z, 9); d.p.forEach((a, i) => { const b = d.p[(i + 1) % d.p.length]; if ((a[1] + b[1]) / 2 > 100 && RAD(b[0] - a[0], b[1] - a[1]) > 6) { shops(a, b, 10.6, 18.7); wall(a, b, 18.7, d.z + 0.9, 3); } else wall(a, b, 10.6, d.z + 0.9, 4); wall(b, a, d.z, d.z + 0.9, 3, 0, 0); }); });
   const vaF = gl.createVertexArray(); gl.bindVertexArray(vaF); vb(new Float32Array(fd), [[0, 3, 0], [1, 2, 3], [2, 3, 5], [3, 4, 8]], 12); gl.bindVertexArray(null); const nF = fd.length / 12;
   // --- yol ekseni: parselin güney sınırına paralel ---
@@ -691,7 +694,7 @@ function kvMimari(gl, sh, m, geo, D) {
   const path = (g, P, cl) => { g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); if (cl) g.closePath(); };
   const tex = (c, mip, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); } gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const slot = (g, r, col) => { const c = Math.cos(r[4]), s = Math.sin(r[4]), a = r[2] / 2, b = r[3] / 2; path(g, [[-a, -b], [a, -b], [a, b], [-a, b]].map((p) => [r[0] + p[0] * c - p[1] * s, r[1] + p[0] * s + p[1] * c]), true); g.strokeStyle = col; g.stroke(); };
-  const onRoof = (x, y) => f8.some((P) => kmIn(P, x, y));
+  const rfB = (x, y) => f8.findIndex((P) => kmIn(P, x, y)); const onRoof = (x, y) => f8.some((P) => kmIn(P, x, y));
   const lots = []; [[330, 262, 62, 26, -0.36], [402, 236, 56, 24, -0.36], [420, 180, 44, 60, -0.2], [418, 104, 40, 50, -0.25], [262, 338, 70, 30, -0.36], [338, 312, 60, 24, -0.36], [170, 366, 60, 30, -0.36], [96, 330, 50, 34, 1.2], [62, 268, 44, 40, 1.05], [28, 200, 42, 50, 0.6], [-22, 150, 40, 44, 0.65], [8, 262, 30, 40, 1.05], [-60, 96, 40, 34, 0.62], [430, 300, 56, 34, -0.36]].forEach((r) => { if (!kmIn(S, r[0], r[1])) lots.push(r); });
   const [cG, g] = cv(4096 <= gl.getParameter(gl.MAX_TEXTURE_SIZE) && (window.devicePixelRatio || 1) * Math.max(screen.width, screen.height) > 1300 ? 3072 : 2048, KM_G[0], KM_G[1], KM_G[2]);
   g.fillStyle = '#4b5a2e'; g.fillRect(-117, -160, 640, 640); g.lineJoin = g.lineCap = 'round';
@@ -711,7 +714,7 @@ function kvMimari(gl, sh, m, geo, D) {
   const pool = (x, y, r, c, a) => { const k = l_.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, 'rgba(' + c + ',' + a + ')'); k.addColorStop(0.4, 'rgba(' + c + ',' + a * 0.45 + ')'); k.addColorStop(1, 'rgba(' + c + ',0)'); l_.fillStyle = k; l_.fillRect(x - r, y - r, 2 * r, 2 * r); };
   lamps.forEach((p) => pool(p[0], p[1], 15, '0,255,0', 0.85));
   const street = []; const walk = (L, step, fn) => { let c = step / 2; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); while (c < d) { fn(a[0] + (b[0] - a[0]) * c / d, a[1] + (b[1] - a[1]) * c / d, Math.atan2(b[1] - a[1], b[0] - a[0])); c += step; } c -= d; } };
-  walk(off(road, 12.5), 34, (x, y) => x > -105 && x < 470 && street.push([x, y])); walk(off(S.concat([S[0]]), 0), 38, (x, y) => { if (y > 70) street.push([x, y]); }); street.forEach((p) => pool(p[0], p[1], 19, '255,0,0', 0.55));
+  walk(off(road, 12.5), 34, (x, y) => x > -105 && x < 470 && street.push([x, y])); walk(off(S.concat([S[0]]), 0), 38, (x, y) => { if (y > 70) street.push([x, y]); }); street.forEach((p) => pool(p[0], p[1], 19, '0,255,0', 0.78));
   l_.fillStyle = 'rgb(0,0,255)'; path(l_, D.bp, true); l_.fill();
   const tG = tex(cG, true), tR = tex(cR, true), tL = tex(cL, false);
   // --- arazi ---
@@ -729,28 +732,29 @@ function kvMimari(gl, sh, m, geo, D) {
   const tr1 = box([], -0.18, -0.18, 0, 0.18, 0.18, 3, 6); blob(tr1, 0, 0, 5.0, 2.7, 2.9);
   const tr2 = box([], -0.15, -0.15, 0, 0.15, 0.15, 1.6, 6); [[1.0, 2.1, 3.2], [3.0, 1.6, 3.2], [5.0, 1.0, 3.4]].forEach(([z0, r, h]) => { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832, b = (i + 1) / 9 * 6.2832; [[Math.cos(a) * r, Math.sin(a) * r, z0, a], [Math.cos(b) * r, Math.sin(b) * r, z0, b], [0, 0, z0 + h, (a + b) / 2]].forEach((p) => tr2.push(p[0], p[1], p[2], 5, Math.cos(p[3]) * 0.85, Math.sin(p[3]) * 0.85, 0.5)); } });
   const unit = box([], -0.5, -0.5, 0, 0.5, 0.5, 1, 7), cub = box([], -0.5, -0.5, 0, 0.5, 0.5, 1, 0.4), pole = box([], -0.09, -0.09, 0, 0.09, 0.09, 1, 2); box(pole, -0.35, -0.35, 1, 0.35, 0.35, 1.04, 8);
-  const I = { car: [], van: [], trk: [], tr1: [], tr2: [], unit: [], cub: [], pole: [] }; const add = (k, x, y, z, yaw, sx, sy, sz, c, a) => I[k].push(x, y, z, yaw, sx, sy, sz, 0, c[0], c[1], c[2], a || 0);
+  const I = { car: [], van: [], trk: [], tr1: [], tr2: [], unit: [], cub: [], pole: [] }; let grp = 3; const add = (k, x, y, z, yaw, sx, sy, sz, c, a, th) => I[k].push(x, y, z, yaw, sx, sy, sz, grp * 2 + (grp === 3 ? 0 : (th === undefined ? 0.02 + rnd() * 0.93 : th)), c[0], c[1], c[2], a || 0);
   const pal = [[.90, .91, .92], [.90, .91, .92], [.55, .58, .62], [.30, .36, .45], [.16, .18, .22], [.10, .11, .13], [.42, .50, .60], [.70, .72, .74], [.45, .10, .09]]; const col = () => pal[Math.floor(rnd() * pal.length)]; const W = [.93, .93, .92];
   const RZ = 38.72; const gz = (x, y) => (kmIn(D.bp, x, y) ? (y < 84 ? 26.72 : (y < 134 ? 18.72 : 10.72)) : kmZ(x, y) + 0.05);
-  D.cars.forEach((r) => { const rf = onRoof(r[0], r[1]); if (rnd() > (rf ? 0.60 : 0.66)) return; const y = r[4] + (rnd() < 0.5 ? Math.PI : 0) + (rnd() - 0.5) * 0.05; add(rnd() < 0.13 ? 'van' : 'car', r[0] + (rnd() - 0.5) * 0.3, r[1], rf ? RZ : gz(r[0], r[1]), y, 1, 1, 1, col()); });
+  D.cars.forEach((r) => { const rf = onRoof(r[0], r[1]); if (rnd() > (rf ? 0.60 : 0.66)) return; grp = rf ? rfB(r[0], r[1]) : 4; const y = r[4] + (rnd() < 0.5 ? Math.PI : 0) + (rnd() - 0.5) * 0.05; add(rnd() < 0.13 ? 'van' : 'car', r[0] + (rnd() - 0.5) * 0.3, r[1], rf ? RZ : gz(r[0], r[1]), y, 1, 1, 1, col()); });
   // çatı ve avluda kamyonlar, yolda trafik
-  [[166, 118, 1.57], [152.5, 236, 1.57], [153, 160, -1.57], [246.5, 170, 1.57], [247, 212, -1.57], [110, 50, 0], [208, 50, 3.14], [300, 50, 0]].forEach((t) => { if (onRoof(t[0], t[1])) add('trk', t[0], t[1], RZ, t[2], 1, 1, 1, rnd() < 0.6 ? W : [.2, .25, .33]); });
-  [[202, 262, 1.57], [203, 236, 1.57], [291, 222, 1.57], [291, 178, 1.57], [104, 226, 1.57], [290, 128, 1.57], [110, 180, 1.57], [205, 180, -1.57], [240, 256, -0.36], [146, 288, -0.36], [312, 104, 0.1], [92, 104, 0.2]].forEach((t) => add('trk', t[0], t[1], gz(t[0], t[1]), t[2], 1, 1, 1, rnd() < 0.7 ? W : [.75, .42, .12]));
+  [[166, 118, 1.57], [152.5, 236, 1.57], [153, 160, -1.57], [246.5, 170, 1.57], [247, 212, -1.57], [110, 50, 0], [208, 50, 3.14], [300, 50, 0]].forEach((t) => { if (onRoof(t[0], t[1])) grp = rfB(t[0], t[1]), add('trk', t[0], t[1], RZ, t[2], 1, 1, 1, rnd() < 0.6 ? W : [.2, .25, .33]); });
+  [[202, 262, 1.57], [203, 236, 1.57], [291, 222, 1.57], [291, 178, 1.57], [104, 226, 1.57], [290, 128, 1.57], [110, 180, 1.57], [205, 180, -1.57], [240, 256, -0.36], [146, 288, -0.36], [312, 104, 0.1], [92, 104, 0.2]].forEach((t) => { grp = 4; add('trk', t[0], t[1], gz(t[0], t[1]), t[2], 1, 1, 1, rnd() < 0.7 ? W : [.75, .42, .12]); });
+  grp = 3;
   const inR = (x) => x > -105 && x < 470; walk(off(road, 7.6), 41, (x, y, a) => inR(x) && add(['car', 'van', 'car', 'trk'][Math.floor(rnd() * 4)], x, y, kmZ(x, y) + 0.05, a, 1, 1, 1, col(), 1)); walk(off(road, 2.8), 57, (x, y, a) => inR(x) && add('car', x, y, kmZ(x, y) + 0.05, a, 1, 1, 1, col(), 1)); walk(off(road, -2.8), 49, (x, y, a) => inR(x) && add('car', x, y, kmZ(x, y) + 0.05, a + Math.PI, 1, 1, 1, col(), 1)); walk(off(road, -7.6), 63, (x, y, a) => inR(x) && add(rnd() < 0.4 ? 'trk' : 'van', x, y, kmZ(x, y) + 0.05, a + Math.PI, 1, 1, 1, W, 1));
-  D.units.forEach((u) => add('unit', u[0], u[1], RZ, 0, u[2] * 0.96, u[3] * 0.96, 1.5, [.90, .55, .13])); D.core.forEach((c) => { add('cub', c[0], c[1], RZ, 0, c[2], c[3], 3.6, W); add('cub', c[0], c[1], RZ + 3.6, 0, c[2] + 0.5, c[3] + 0.5, 0.25, [.86, .86, .85]); });
-  lamps.forEach((p) => add('pole', p[0], p[1], RZ, 0, 1, 1, 5, [.2, .2, .2])); street.forEach((p) => add('pole', p[0], p[1], gz(p[0], p[1]), 0, 1.3, 1.3, 9, [.2, .2, .2]));
+  D.units.forEach((u) => { grp = Math.max(0, rfB(u[0], u[1])); add('unit', u[0], u[1], RZ, 0, u[2] * 0.96, u[3] * 0.96, 1.5, [.90, .55, .13], 0, 0.05 + rnd() * 0.4); }); D.core.forEach((c) => { grp = c[1] < 90 ? 0 : (c[0] > 214 ? 2 : 1); add('cub', c[0], c[1], RZ, 0, c[2] + 0.3, c[3] + 0.3, 3.6, W, 0, 0.01); add('cub', c[0], c[1], RZ + 3.6, 0, c[2] + 0.5, c[3] + 0.5, 0.25, [.86, .86, .85], 0, 0.01); });
+  lamps.forEach((p) => { grp = rfB(p[0], p[1]); add('pole', p[0], p[1], RZ, 0, 1, 1, 5, [.2, .2, .2], 0, 0.25); }); grp = 3; street.forEach((p) => add('pole', p[0], p[1], gz(p[0], p[1]), 0, 1.3, 1.3, 9, [.2, .2, .2]));
   lots.forEach((r) => { add('cub', r[0], r[1], kmZ(r[0], r[1]) - 3, r[4], r[2] + 3, r[3] + 3, 3.5, [.62, .61, .58]); add('cub', r[0], r[1], kmZ(r[0], r[1]), r[4], r[2], r[3], 1.0, [.36, .42, .44]); });
   // giriş kapıları: turuncu ayak, beyaz saçak
   [[304, 236, -0.36], [345, 20, 0.5]].forEach((t) => { const z = gz(t[0], t[1]), c = Math.cos(t[2]), s = Math.sin(t[2]); add('cub', t[0], t[1], z + 5.2, t[2], 17, 6, 1.2, W); add('cub', t[0] - 7 * c, t[1] - 7 * s, z, t[2], 2.6, 5, 5.2, [.88, .40, .09]); add('cub', t[0] + 7.6 * c, t[1] + 7.6 * s, z, t[2], 1, 5, 5.2, W); add('cub', t[0] + 1 * c, t[1] + 1 * s, z, t[2], 2.4, 3.2, 2.8, [.88, .40, .09]); });
   const gc = () => { const k = 0.8 + rnd() * 0.45; return rnd() < 0.5 ? [.23 * k, .36 * k, .12 * k] : [.28 * k, .38 * k, .15 * k]; };
   const tree = (x, y, s) => add(rnd() < 0.72 ? 'tr1' : 'tr2', x, y, gz(x, y) - 0.1, rnd() * 6.28, s * (0.9 + rnd() * 0.3), s * (0.9 + rnd() * 0.3), s * (0.85 + rnd() * 0.4), gc());
-  D.green.forEach((P) => { const B = bb(P); for (let x = B[0]; x < B[2]; x += 5) for (let y = B[1]; y < B[3]; y += 5) { const X = x + rnd() * 3, Y = y + rnd() * 3; if (kmIn(P, X, Y)) tree(X, Y, X > 335 && Y < 95 ? 0.32 : 0.7); } });
-  const dR = (P, x, y) => { let d = 1e9; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1))); d = Math.min(d, Math.hypot(x - a[0] - ux * t, y - a[1] - uy * t)); } return d; }; const Sc = S.concat([S[0]]);
+  grp = 4; D.green.forEach((P) => { const B = bb(P); for (let x = B[0]; x < B[2]; x += 5) for (let y = B[1]; y < B[3]; y += 5) { const X = x + rnd() * 3, Y = y + rnd() * 3; if (kmIn(P, X, Y)) tree(X, Y, X > 335 && Y < 95 ? 0.32 : 0.7); } });
+  grp = 3; const dR = (P, x, y) => { let d = 1e9; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1))); d = Math.min(d, Math.hypot(x - a[0] - ux * t, y - a[1] - uy * t)); } return d; }; const Sc = S.concat([S[0]]);
   let tn = 0; for (let i = 0; i < 9000 && tn < 1500; i++) { const x = -190 + rnd() * 760, y = -190 + rnd() * 700; if (kmIn(S, x, y)) continue; const d1 = dR(Sc, x, y); if (d1 < 20 || dR(road, x, y) < 17) continue; if (y > 60 && rnd() > (d1 < 36 ? 0.85 : 0.6)) continue; if (lots.some((r) => { const c = Math.cos(r[4]), s = Math.sin(r[4]), u = (x - r[0]) * c + (y - r[1]) * s, v = -(x - r[0]) * s + (y - r[1]) * c; return Math.abs(u) < r[2] / 2 + 5 && Math.abs(v) < r[3] / 2 + 5; })) continue; tree(x, y, 1.05 + rnd() * 0.5); tn++; }
   const G = { car, van, trk, tr1, tr2, unit, cub, pole }; const inst = Object.keys(G).map((k) => { const va = gl.createVertexArray(); gl.bindVertexArray(va); vb(new Float32Array(G[k]), [[0, 4, 0], [1, 3, 4]], 7); vb(new Float32Array(I[k]), [[2, 4, 0, 1], [3, 4, 4, 1], [4, 4, 8, 1]], 12); gl.bindVertexArray(null); return { va, n: G[k].length / 7, c: I[k].length / 12, k }; });
   // --- ışık noktaları ---
-  const lp = []; lamps.forEach((p) => lp.push(p[0], p[1], RZ + 5, 1.5, 1, .86, .60)); street.forEach((p) => lp.push(p[0], p[1], gz(p[0], p[1]) + 9.2, 2.0, 1, .88, .64)); ['car', 'van', 'trk'].forEach((k) => { for (let i = 0; i < I[k].length; i += 12) if (I[k][i + 11] > 0) { const c = Math.cos(I[k][i + 3]), s = Math.sin(I[k][i + 3]), d = k === 'trk' ? 5.9 : 2.5; lp.push(I[k][i] + c * d, I[k][i + 1] + s * d, I[k][i + 2] + 0.8, 1.5, 1, .95, .80, I[k][i] - c * d, I[k][i + 1] - s * d, I[k][i + 2] + 0.8, 0.8, .9, .08, .04); } });
-  const vaL = gl.createVertexArray(); gl.bindVertexArray(vaL); vb(new Float32Array(lp), [[0, 4, 0], [1, 3, 4]], 7); gl.bindVertexArray(null);
+  const lp = []; lamps.forEach((p) => lp.push(p[0], p[1], RZ + 5, 1.5, 1, .86, .60, rfB(p[0], p[1]) * 2 + 0.25)); street.forEach((p) => lp.push(p[0], p[1], gz(p[0], p[1]) + 9.2, 2.0, 1, .88, .64, 6)); ['car', 'van', 'trk'].forEach((k) => { for (let i = 0; i < I[k].length; i += 12) if (I[k][i + 11] > 0) { const c = Math.cos(I[k][i + 3]), s = Math.sin(I[k][i + 3]), d = k === 'trk' ? 5.9 : 2.5; lp.push(I[k][i] + c * d, I[k][i + 1] + s * d, I[k][i + 2] + 0.8, 1.5, 1, .95, .80, 6, I[k][i] - c * d, I[k][i + 1] - s * d, I[k][i + 2] + 0.8, 0.8, .9, .08, .04, 6); } });
+  const vaL = gl.createVertexArray(); gl.bindVertexArray(vaL); vb(new Float32Array(lp), [[0, 4, 0], [1, 3, 4], [2, 1, 7]], 8); gl.bindVertexArray(null);
   // --- tabela ---
   // tabela harfleri referans görselden çıkarıldı; yazı tipine bağlı değildir (her cihazda aynı). Birim: harf yüksekliği = 1
   const arc = (cx, cy, rx, ry, a0, a1, n) => { const r = []; for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; r.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return r; };
@@ -775,20 +779,26 @@ function kvMimari(gl, sh, m, geo, D) {
   // --- gölge haritası (bir kez) ---
   const vaE = gl.createVertexArray(); const SD = [0.704, 0.372, 0.605], sc = [186, 145, 20], R = 300; const lm = kvMul(new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / 700, 0, 0, 0, 0, 1]), kvMat4Look([sc[0] + SD[0] * 10, sc[1] + SD[1] * 10, sc[2] + SD[2] * 10], sc, [0, 0, 1]));
   const tD = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tD); const sN = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, sN, sN, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]].forEach((a) => gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]));
-  const drawAll = (U3, mvp) => { gl.useProgram(U3[0].p); gl.uniformMatrix4fv(U3[0].uMVP, false, mvp); gl.uniform3f(U3[0].uO, O[0], O[1], O[2]); gl.uniform1f(U3[0].uQ, q); gl.bindVertexArray(vaM); gl.drawElements(gl.TRIANGLES, mi.length, gl.UNSIGNED_INT, 0);
+  const drawAll = (U3, mvp) => { if (U3[0]) { gl.useProgram(U3[0].p); gl.uniformMatrix4fv(U3[0].uMVP, false, mvp); gl.uniform3f(U3[0].uO, O[0], O[1], O[2]); gl.uniform1f(U3[0].uQ, q); gl.bindVertexArray(vaM); gl.drawElements(gl.TRIANGLES, mi.length, gl.UNSIGNED_INT, 0); }
     gl.useProgram(U3[1].p); gl.uniformMatrix4fv(U3[1].uMVP, false, mvp); gl.bindVertexArray(vaF); gl.drawArrays(gl.TRIANGLES, 0, nF);
     gl.useProgram(U3[2].p); gl.uniformMatrix4fv(U3[2].uMVP, false, mvp); inst.forEach((i) => { if (!i.c) return; gl.bindVertexArray(i.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, i.n, i.c); }); gl.bindVertexArray(null); };
-  { const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tD, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.viewport(0, 0, sN, sN); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); drawAll([DM, DF, DI], lm); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); }
-  return { draw(M, V, w, h) {
+  const TAM = { f: [99, 99, 99], l: [1, 1, 1], m: [1, 1, 1], p: [1, 1, 1], o: 1 };
+  const durum = (U, c) => { gl.useProgram(U.p); gl.uniform4f(U.uFz, c.f[0], c.f[1], c.f[2], 99); gl.uniform4f(U.uLt, c.l[0], c.l[1], c.l[2], 0); gl.uniform4f(U.uMa, c.m[0], c.m[1], c.m[2], 1); gl.uniform1f(U.uOv, c.o); gl.uniform1fv(U.uPb, new Float32Array([c.p[0], c.p[1], c.p[2], 9, c.o])); };
+  const fbS = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbS); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tD, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let shK = '';
+  const golge = (c) => { const k = JSON.stringify([c.f.map(Math.round), c.p.map((x) => Math.round(x * 20)), Math.round(c.o * 20)]); if (k === shK) return; shK = k; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, fbS); gl.viewport(0, 0, sN, sN); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); durum(DI, c); durum(DF, c); drawAll([c.f.some((z) => z > 20) ? DM : null, DF, DI], lm); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+  return { draw(M, V, w, h, ara) {
+    const c = ara || TAM; if (!V.gece) { golge(c); gl.viewport(0, 0, w, h); }
     const N = V.gece ? 1 : 0; const cp = Math.cos(V.pitch); let f = [-cp * Math.sin(V.yaw), cp * Math.cos(V.yaw), -Math.sin(V.pitch)]; const r = [Math.cos(V.yaw), Math.sin(V.yaw), 0], up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], th = Math.tan(0.31), as = w / h;
     [[0, tL], [1, tD], [2, tG], [3, tR], [4, tS], [5, tN], [6, tI]].forEach(([u, t]) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); });
-    const set = (U) => { gl.useProgram(U.p); gl.uniform1f(U.uN, N); gl.uniform3f(U.uEye, M.e[0], M.e[1], M.e[2]); gl.uniform1i(U.uGl, 0); gl.uniform1i(U.uSh, 1); gl.uniform1i(U.uGr, 2); gl.uniform1i(U.uRf, 3); gl.uniform1i(U.uTx, 4); gl.uniform1i(U.uSg, 5); gl.uniform1i(U.uIn, 6); gl.uniformMatrix4fv(U.uLM, false, lm); gl.uniformMatrix4fv(U.uMVP, false, M.mvp); };
+    const set = (U) => { gl.useProgram(U.p); gl.uniform1f(U.uN, N); gl.uniform3f(U.uEye, M.e[0], M.e[1], M.e[2]); gl.uniform1i(U.uGl, 0); gl.uniform1i(U.uSh, 1); gl.uniform1i(U.uGr, 2); gl.uniform1i(U.uRf, 3); gl.uniform1i(U.uTx, 4); gl.uniform1i(U.uSg, 5); gl.uniform1i(U.uIn, 6); gl.uniformMatrix4fv(U.uLM, false, lm); gl.uniformMatrix4fv(U.uMVP, false, M.mvp); durum(U, c); };
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-    [PM, PF, PI].forEach(set); drawAll([PM, PF, PI], M.mvp);
-    set(PT); gl.bindVertexArray(vaS); gl.drawArrays(gl.TRIANGLES, 0, sg.length / 8);
+    [PM, PF, PI].forEach(set); drawAll([ara ? null : PM, PF, PI], M.mvp);
+    if (ara && c.m.some((x) => x > 0.004)) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1.5, -4); gl.useProgram(PM.p); gl.uniform3f(PM.uO, O[0], O[1], O[2]); gl.uniform1f(PM.uQ, q); gl.bindVertexArray(vaM); gl.drawElements(gl.TRIANGLES, mi.length, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); gl.disable(gl.BLEND); }
+    if (c.f[0] >= 40.2) { set(PT); gl.bindVertexArray(vaS); gl.drawArrays(gl.TRIANGLES, 0, sg.length / 8); }
     set(PG); gl.bindVertexArray(vaG); gl.drawElements(gl.TRIANGLES, gi.length, gl.UNSIGNED_INT, 0);
     set(PS); gl.uniform3f(PS.uFw, f[0], f[1], f[2]); gl.uniform3f(PS.uRt, r[0] * th * as, r[1] * th * as, r[2]); gl.uniform3f(PS.uUp, up[0] * th, up[1] * th, up[2] * th); gl.bindVertexArray(vaE); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (N) { gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.uMVP, false, M.mvp); gl.uniform1f(PL.uPx, h / th / 2 * 2.2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(vaL); gl.drawArrays(gl.POINTS, 0, lp.length / 7); gl.depthMask(true); gl.disable(gl.BLEND); }
+    this.isik = N ? () => { durum(PL, c); gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.uMVP, false, M.mvp); gl.uniform1f(PL.uPx, h / th / 2 * 2.2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(vaL); gl.drawArrays(gl.POINTS, 0, lp.length / 8); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); } : null;
+    if (!ara && this.isik) this.isik();
     gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); gl.depthFunc(gl.LESS);
   }, info: { mesh: mi.length / 3, trees: tn, cars: (I.car.length + I.van.length + I.trk.length) / 12 } };
 }
@@ -803,7 +813,7 @@ function kvCreate(canvas, m, geo, zones) {
     gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aL'); gl.bindAttribLocation(p, 2, 'aT');
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = { p }; ['uMVP', 'uO', 'uQ', 'uExp', 'uZn', 'uSt', 'uNZ', 'uMaxL', 'uOnlyL', 'uMask', 'uMode', 'uEye', 'uGhost', 'uPass', 'uPre', 'uZm0', 'uZm1', 'uZMin', 'uZCell'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+    const u = { p }; ['uMVP', 'uO', 'uQ', 'uExp', 'uZn', 'uSt', 'uNZ', 'uMaxL', 'uOnlyL', 'uMask', 'uMode', 'uEye', 'uGhost', 'uPass', 'uPre', 'uZm0', 'uZm1', 'uZMin', 'uZCell', 'uNt'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return u;
   };
   const UF = mkP(KV_FS); const pr = UF.p;
@@ -876,6 +886,7 @@ function kvCreate(canvas, m, geo, zones) {
     gl.uniform1f(U.uQ, m.q);
     gl.uniform1i(U.uNZ, zones.length);
     gl.uniform1i(U.uMaxL, V.maxL); gl.uniform1i(U.uOnlyL, V.onlyL); gl.uniform1i(U.uMask, V.mask); gl.uniform1f(U.uExp, V.explode);
+    gl.uniform1f(U.uNt, MIM ? (V.gece ? 1 : 0) : -1);
     gl.uniform1i(U.uMode, mode); gl.uniform1i(U.uPre, V.pre ? 1 : 0);
     gl.uniform1i(U.uGhost, mode === 0 ? (V.ghost ? 1 : 0) : 0); gl.uniform1i(U.uPass, pass || 0);
     gl.uniform3f(U.uEye, M.e[0], M.e[1], M.e[2]);
@@ -906,6 +917,9 @@ function kvCreate(canvas, m, geo, zones) {
     w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
+  // çevre ve yükselen bitmiş kısımlar: kaba yapıyla aynı sahnede (V.sc: blok bazında ilerleme)
+  const SIFIR = { f: [0, 0, 0], l: [0, 0, 0], m: [0, 0, 0], p: [0, 0, 0], o: 0 };
+  function cevre() { let c = V.sc || SIFIR; if (V.explode > 0 || V.maxL < 10 || V.onlyL >= 0) c = SIFIR; else if ((V.mask & 7) !== 7) { const g = (a) => a.map((x, b) => (((V.mask >> b) & 1) ? x : 0)); c = { f: g(c.f), l: g(c.l), m: g(c.m), p: g(c.p), o: 0 }; } gl.bindFramebuffer(gl.FRAMEBUFFER, null); MIM.draw(mats(), V, canvas.width, canvas.height, c); }
   function frame() {
     V.raf = 0;
     if (V.spinOn) { V.yaw += 0.0045; V.dirty = true; }
@@ -930,8 +944,9 @@ function kvCreate(canvas, m, geo, zones) {
       gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.EQUAL);
       draw(0, 0, 'n');
       gl.depthMask(true); gl.depthFunc(gl.LESS);
-      if (FAC) FAC.draw();
-    } else { draw(0, 0); if (FAC) FAC.draw(); if (V.ghost) draw(0, 1); }
+      if (MIM) cevre(); else if (FAC) FAC.draw();
+    } else { draw(0, 0); if (MIM) cevre(); else if (FAC) FAC.draw(); if (V.ghost) { V.pre = false; draw(0, 1); } }
+    if (MIM && !V.mim && MIM.isik) MIM.isik();
     if (api.onFrame) api.onFrame();
     V.lastE = moving || V.lastF ? performance.now() : 0;
     if (V.spinOn && !V.raf) V.raf = requestAnimationFrame(frame);
@@ -1068,6 +1083,7 @@ function kvCreate(canvas, m, geo, zones) {
   // mimari görünüm: veri ilk istendiğinde yüklenir ve kurulur
   api.mimari = (on, gece) => { V.gece = !!gece; if (!on) { V.mim = false; req(); return Promise.resolve(); } V.mim = true; if (MIM) { req(); return Promise.resolve(); }
     if (!mimP) mimP = fetch(KV_MIM_URL).then((r) => { if (!r.ok) throw new Error('mimari'); return r.json(); }).then((d) => { MIM = kvMimari(gl, sh, m, geo, d); req(); }).catch((e) => { mimP = null; V.mim = false; req(); if (window.console) console.warn(e); throw e; }); return mimP; };
+  api.hazirla = () => { const m0 = V.mim, g0 = V.gece; const p = api.mimari(true, g0); V.mim = m0; return p; };
   api.home = onDbl;
   api.project = (x, y, z) => {
     const M = mats(); const m4 = M.mvp;
@@ -1164,7 +1180,7 @@ renderVals() {
       put(fx(e)); e.preventDefault(); e.stopPropagation(); });
   };
   o.tlRef = this._tlRef;
-  if (!this._onTlDate) this._onTlDate = (t) => { const end = tlPct(t) >= 98.5, mim = !!(this.state || {}).mim; if (end && !mim) { this._mimA = true; this._mim(true, true); } else if (!end && mim) { this._mimA = false; this._mim(false); } const on = Math.abs(tlPct(t) - tlPct(Date.now())) >= 0.4; const nt = on ? t : 0; if (nt === this._fcT) return; this._fcT = nt; if (this.V) { if (nt) this.V.setCells(this._fcCells(nt), {}); else { this._fcOff(); this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } } };
+  if (!this._onTlDate) this._onTlDate = (t) => { const end = tlPct(t) >= 98.5, mim = !!(this.state || {}).mim; if (end && !mim) { this._mimA = true; this._mim(true); } else if (!end && mim) { this._mimA = false; this._mim(false); } const on = Math.abs(tlPct(t) - tlPct(Date.now())) >= 0.4; const nt = on ? t : 0; if (nt === this._fcT) return; this._fcT = nt; if (this.V) { if (nt) this.V.setCells(this._fcCells(nt), {}); else { this._fcOff(); this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } } };
   o.fcOn = !!this._fcT && !(this.state || {}).mim; o.legend = (this._fcT ? KV_FC_LEG : KV_NOW_LEG).map((x) => ({ c: x[0], t: x[1], bd: x[2] || '0' }));
   if (this._fcT && this._fcS) {
     o.fcDate = tlFmt(this._fcT);
@@ -1220,13 +1236,13 @@ v.onSpinStop = () => this.setState({ spin: false });
 v.onFrame = () => { if (this._fq) return; this._fq = true; setTimeout(() => { this._fq = false; this.setState({ cam: ((this.state && this.state.cam) || 0) + 1 }); }, 0); };
 this._view();
 this._sync();
-if ((this.state || {}).mim !== false) { this._mimCam(); this._mim(true, (this.state || {}).gece !== false); }
+if ((this.state || {}).mim !== false) { this._mimCam(); this._mim(true); } else { this._mimCam(); v.V.gece = (this.state || {}).gece !== false; v.hazirla().then(() => { this._mimOk = true; this._sync(); }, () => {}); }
 this.setState({ ready: true });
 }).catch((e) => { this.setState({ err: 'Model Yüklenemedi' }); });
 }
 componentWillUnmount() { if (this.V) this.V.destroy(); }
 _mimCam() { const C = this.V.V; C.yaw = 2.42; C.pitch = 0.40; C.dist = this._cv && this._cv.clientWidth < 700 ? 760 : 480; C.tgt = [208, 150, 18]; }
-_mim(on, gece) { const s = this.state = Object.assign({}, this.state || {}); s.mim = !!on; if (!this.V) return; const V = this.V, ilk = on && !this._mimOk; this.setState({ mim: !!on, gece: !!gece, mimLoad: !!ilk, mimErr: false });
+_mim(on, gece) { if (!on || gece === undefined) gece = (this.state || {}).gece !== false; const s = this.state = Object.assign({}, this.state || {}); s.mim = !!on; if (!this.V) return; const V = this.V, ilk = on && !this._mimOk; this.setState({ mim: !!on, gece: !!gece, mimLoad: !!ilk, mimErr: false });
 const run = () => V.mimari(on, gece).then(() => new Promise((k) => (ilk ? requestAnimationFrame(() => requestAnimationFrame(k)) : k()))).then(() => { if (on) this._mimOk = true; this.setState({ mimLoad: false }); }, () => { this.setState({ mim: false, mimLoad: false, mimErr: true }); setTimeout(() => this.setState({ mimErr: false }), 4000); });
 if (ilk) setTimeout(run, 60); else run(); }
 _save() { try { window.localStorage.setItem('kesit3d_v6', JSON.stringify(this.st)); } catch (e) {} }
@@ -1254,9 +1270,16 @@ _fcCells(D) { const S = kvSched(this.st, this.area, this.plan, Date.now()); this
     if (!a.length) return; a.sort((x, y) => x - y); if (D >= a[a.length >> 1]) fac[b * 4 + si] = 1; }));
   // zeminin altında görünen katlar: mimari son halde aynı panellerle kaplı; zemin kat cephesiyle birlikte kapanır
   [0, 1, 2].forEach((b) => { fac[b * 4 + 3] = fac[b * 4]; });
+  if (this.V) this.V.V.sc = this._surec(S, D);
   if (this.V) { this.V.V.fac = fac; this.V.V.facOn = true; this.V.V.ghost = true; }
   return o; }
-_fcOff() { if (this.V) { this.V.V.facOn = false; this.V.V.ghost = !!(this.state || {}).ghost; } }
+_surec(S, D) { const md = (b, L, f) => { const a = []; Object.keys(S).forEach((k) => { const p = k.split('_'); if (S[k].b === b && +p[1] === L) a.push(S[k][f]); }); if (!a.length) return 0; a.sort((x, y) => x - y); return a[a.length >> 1]; };
+const rp = (a, b, x) => { const v = Math.max(0, Math.min(1, (x - a) / Math.max(1, b - a))); return v * v * (3 - 2 * v); }; const son = rp(88, 97.5, tlPct(D)); const c = { f: [], l: [], m: [], p: [], o: 1 };
+[0, 1, 2].forEach((b) => { const G = KV_DAY, f6 = md(b, 6, 'F') || Infinity, f8 = Math.max(f6 + 25 * G, md(b, 8, 'F') || 0), f9 = Math.max(f8 + 25 * G, md(b, 9, 'F') || 0), w = Math.max(f9 + 30 * G, md(b, 9, 'W') || 0), e = Math.max(w + 60 * G, md(b, 9, 'I') || 0);
+const h = D <= f6 - 75 * G ? 0 : (D < f6 ? 10.7 + 16 * (D - f6 + 75 * G) / (75 * G) : (D < f8 ? 26.7 + 6.1 * (D - f6) / (f8 - f6) : (D < f9 ? 32.8 + 7.5 * (D - f8) / (f9 - f8) : 41)));
+c.f[b] = Math.max(h, son > 0 ? 10.7 + 30.3 * Math.min(1, son * 1.6) : 0); c.m[b] = Math.max(rp(f9, f9 + 50 * G, D), rp(0.45, 0.85, son)); c.p[b] = Math.max(rp(f9 + 20 * G, e, D), rp(0.5, 1, son)); c.l[b] = Math.max(rp(w, e, D), rp(0.5, 1, son)); if (!isFinite(f6)) { c.m[b] = rp(0.45, 0.85, son); c.p[b] = c.l[b] = rp(0.5, 1, son); } });
+c.o = Math.min(c.p[0], c.p[1], c.p[2]); this._sc = c; return c; }
+_fcOff() { this._sc = null; if (this.V) this.V.V.sc = null; if (this.V) { this.V.V.facOn = false; this.V.V.ghost = !!(this.state || {}).ghost; } }
 _sync() { if (this.V) { if (this._fcT) this.V.setCells(this._fcCells(this._fcT), {}); else this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } this.setState({ v: ((this.state && this.state.v) || 0) + 1 }); }
 _view(ns) {
 const s = Object.assign({}, this.state || {}, ns || {});
@@ -1359,7 +1382,7 @@ const vis = s.vis === undefined ? 7 : s.vis; const ex = s.explode || 0;
 if (this.V && M && showLab && !s.mim) {
 KV_ZN.zones.forEach((zz, z) => {
 if (zz.n === 'A' || zz.hid) return;
-if (((vis >> zz.b) & 1) === 0) return;
+if (((vis >> zz.b) & 1) === 0) return; if (this._fcT && this._sc && this._sc.f[zz.b] > 30) return;
 let L = lvl;
 if (mode === 'all') { L = -1; for (let l = 10; l >= 0; l--) { if ((KV_ZN.area[z][l] || 0) > 60) { L = l; break; } } }
 if (L < 0 || !(KV_ZN.area[z][L] > 0)) { if (mode !== 'all') return; }
@@ -1375,7 +1398,7 @@ zLabels.push({ t: zz.n === 'A' ? 'A BLOK' : zz.n, x: p.x.toFixed(1) + 'px', y: (
 });
 const tL = mode === 'all' ? 9 : lvl; const topZ = M.levels[tL].z + 0.6 + ex * tL * 9;
 [[0, 'A BLOK', 290, 40], [1, 'B BLOK', 121.57, 186.81], [2, 'C BLOK', 277.5, 168]].forEach((q) => {
-if (((vis >> q[0]) & 1) === 0) return;
+if (((vis >> q[0]) & 1) === 0) return; if (this._fcT && this._sc && this._sc.o > 0.5) return;
 const a = this.V.project(q[2], q[3], topZ);
 const b = this.V.project(q[2], q[3], topZ + 80);
 if (!a || !b) return;
@@ -1391,13 +1414,13 @@ const visChips = [[2, 'C Blok'], [1, 'B Blok'], [0, 'A Blok']].map((q) => { cons
 return {
 ...rowv,
 visChips, ghostOn: s.ghost ? 'true' : 'false', ghostBg: s.ghost ? '#1B1B1D' : '#FFFFFF', ghostFg: s.ghost ? '#FFFFFF' : '#1B2433', toggleGhost: () => this._set({ ghost: !s.ghost }), explode: s.explode || 0, setExplode: (e) => this._set({ explode: parseFloat(e.target.value) }),
-zLabels, zLines,
+zLabels, zLines: zLines.map((l) => Object.assign({ c: this._mimOk && s.gece !== false ? '#FFFFFF' : '#1B1B1D' }, l)),
 cvRef: this._cvRef,
-pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/5944f4cf72b1a474bd48d1f723e6e1cb.webp' : 'assets/2103bccb5578b43459bf617d60a298c4.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
+pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/cfd06eedc7679b467a8774f80b9663d7.webp' : 'assets/c4180a784b9f6b06d929b22e0a65df9b.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
 loading: !!s.err || !!s.mimErr || (!s.mim && !s.ready), loadMsg: s.err || (s.mimErr ? 'Tamamlanmış Model Açılamadı' : (s.mimLoad ? '3B Model Yükleniyor…' : '3B Model Yükleniyor…')),
 cpDisp: s.mim ? 'none' : 'flex', insSel: s.mim ? 'false' : 'true', mimSel: s.mim ? 'true' : 'false', insBg: s.mim ? '#1B1B1D' : '#FF6A13', mimBg: s.mim ? '#FF6A13' : '#1B1B1D', bnOn: s.mim ? 'none' : 'block', gcOn: s.mim && s.gece ? 'inline' : 'none', gnOn: s.mim && !s.gece ? 'inline' : 'none',
 insGo: () => { if (!s.mim) return; const a = this._mimA; this._mimA = false; this._mim(false); if (a) { this._tlSel = null; this._onTlDate(Date.now()); } },
-mimGo: () => { if (!this.V) { this.setState({ mim: true, gece: true }); return; } if (s.mim) { this._mim(true, !s.gece); return; } this._mimCam(); this._mim(true, true); },
+mimGo: () => { if (!this.V) { this.setState({ mim: true, gece: true }); return; } if (s.mim) { this._mim(true, !s.gece); return; } this._mim(true); },
 sums, modeChips, blkChips,
 spinBg: s.spin ? '#1B1B1D' : '#FFFFFF', spinFg: s.spin ? '#FFFFFF' : '#1B2433',
 onPlanFile: (e) => this._onFile(e),
