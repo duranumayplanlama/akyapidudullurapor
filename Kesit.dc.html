@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>4D İlerleme</title>
 <script src="./support.js?v=2026122102"></script>
-<link rel="preload" as="image" href="assets/77ef9302eea72a27ed2c63c0e0b0d441.webp" media="(max-width: 739px), (min-width: 976px) and (max-width: 1115px)">
-<link rel="preload" as="image" href="assets/9710207734edd998d2a48adcdcde043e.webp" media="(min-width: 740px) and (max-width: 975px), (min-width: 1116px)">
+<link rel="preload" as="image" href="assets/21bb8d64786561edc048a57dbea6aa0d.webp" media="(max-width: 739px), (min-width: 976px) and (max-width: 1115px)">
+<link rel="preload" as="image" href="assets/1aacafae25ce49ea592bb94cf8c49185.webp" media="(min-width: 740px) and (max-width: 975px), (min-width: 1116px)">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/055b957a542edccb36a11abcf9a789dc.json">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/abbf66d87291cb726477a1c4bd2fd457.json">
 </head>
@@ -533,10 +533,18 @@ vec3 lit(vec3 c, vec3 n, vec3 w, float ao, float k){
 vec3 fin(vec3 c, vec3 w){ float d = length(uEye - w); vec3 v = normalize(w - uEye); c = mix(c, sky(vec3(v.xy, 0.02)), 1.0 - exp(-max(d - 350.0, 0.0) / mix(2600.0, 1500.0, uN))); c = c * (1.0 + 0.16 * c) / (1.0 + 0.20 * c * c); return pow(c, vec3(0.96)); }
 `;
 const KM_VM = `#version 300 es
-in vec3 aP; in float aL; in float aT; uniform mat4 uMVP; uniform vec3 uO; uniform float uQ; out vec3 vW; out float vT;
-void main(){ vW = uO + aP * uQ; vT = aT; gl_Position = uMVP * vec4(vW, 1.0); }`;
-const KM_FM = KM_COM + `in vec3 vW; in float vT; out vec4 o; uniform sampler2D uGr; uniform sampler2D uRf;
-void main(){ int b_ = vW.y < 97.0 ? 0 : (vW.x >= 214.0 ? 2 : 1); float al = uMa[b_]; if (al < 0.004) discard; vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(n, uEye - vW) < 0.0) n = -n; vec3 c; float ao = 1.0;
+in vec3 aP; in float aL; in float aT; uniform mat4 uMVP; uniform vec3 uO; uniform float uQ; out vec3 vW; out float vT; out float vLv;
+void main(){ vW = uO + aP * uQ; vT = aT; vLv = aL; gl_Position = uMVP * vec4(vW, 1.0); }`;
+const KM_FM = KM_COM + `in vec3 vW; in float vT; in float vLv; out vec4 o; uniform sampler2D uGr; uniform sampler2D uRf; uniform float uIc;
+const float KZ[7] = float[7](2.2, 3.7, 10.7, 18.7, 26.7, 33.7, 38.7);
+// blok içi brüt beton: kat yüksekliğine göre köşe gölgesi, kalıp izi, uzaklıkla hafif kararma
+vec3 icBeton(vec3 n){ float zf = 2.2, zc = 38.7; for (int i = 0; i < 7; i++) { if (KZ[i] <= vW.z + 0.02) zf = KZ[i]; } for (int i = 6; i >= 0; i--) { if (KZ[i] > vW.z + 0.02) zc = KZ[i]; }
+  float d = length(uEye - vW), kl = smoothstep(70.0, 15.0, d); vec3 c;
+  if (n.z > 0.7) { c = vec3(0.60, 0.60, 0.59) * (0.93 + 0.10 * ns(vW.xy * 0.30) + 0.05 * ns(vW.xy * 2.1)); vec2 g = abs(fract(vW.xy / 6.0) - 0.5) * 6.0; c *= 1.0 - 0.13 * kl * step(2.97, max(g.x, g.y)); }
+  else if (n.z < -0.7) { c = vec3(0.455, 0.455, 0.46) * (0.95 + 0.10 * ns(vW.xy * 0.5)); vec2 g = abs(fract(vW.xy / vec2(1.25, 2.5)) - 0.5) * vec2(1.25, 2.5); c *= 1.0 - 0.10 * kl * max(step(0.61, g.x), step(1.235, g.y)); }
+  else { float t = vW.x * abs(n.y) + vW.y * abs(n.x); c = mix(vec3(0.74, 0.735, 0.72), vec3(0.60, 0.60, 0.605), abs(n.x)) * (0.94 + 0.12 * ns(vec2(t, vW.z) * 0.9)); float a = smoothstep(0.0, 1.1, vW.z - zf), b = smoothstep(0.0, 1.3, zc - vW.z); c *= (0.70 + 0.30 * a) * (0.74 + 0.26 * b); float y = fract((vW.z - zf) / 1.25); c *= 1.0 - 0.08 * kl * step(0.98, y); }
+  vec3 L = mix(vec3(0.98, 0.99, 1.02), vec3(0.88, 0.845, 0.78), uN) * (0.44 + 0.56 * exp(-d / 70.0)); return c * L; }
+void main(){ if (uIc > 0.5) { if (vLv > 9.5 || vW.z > 38.69) discard; vec3 m = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(m, uEye - vW) < 0.0) m = -m; vec3 r = icBeton(m); r = r * (1.0 + 0.16 * r) / (1.0 + 0.20 * r * r); o = vec4(r, 1.0); return; } int b_ = vW.y < 97.0 ? 0 : (vW.x >= 214.0 ? 2 : 1); float al = uMa[b_]; if (al < 0.004) discard; vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(n, uEye - vW) < 0.0) n = -n; vec3 c; float ao = 1.0;
   if (n.z > 0.8) { c = vW.z > 38.0 ? texture(uRf, (vW.xy - vec2(0.0, -4.0)) / 374.0).rgb : texture(uGr, (vW.xy - vec2(-117.0, -160.0)) / 640.0).rgb; c *= 0.93 + 0.14 * ns(vW.xy * 0.35); }
   else { c = vec3(0.80, 0.79, 0.77) * (0.95 + 0.1 * ns(vec2(vW.x + vW.y, vW.z) * 0.6)); ao = 0.85; if (n.z < -0.5) ao = 0.55; }
   o = vec4(fin(lit(c, n, vW, ao, 1.0), vW), al); }`;
@@ -579,6 +587,7 @@ void main(){ int TT = int(vD.x + 0.5); int T = TT % 16, b_ = TT / 16; if (vW.z >
   float ii = mod(floor(nm_ * 1.7 + vD.y + floor(vW.x * 0.0)), 8.0); vec2 z = vec2((u - 0.48) / max(L - 0.96, 0.1), v / max(H - 1.62, 0.1)); inT = texture(uIn, vec2((ii + clamp(z.x, 0.01, 0.99)) / 8.0, clamp(z.y, 0.01, 0.99))).rgb;
   vec2 dx = vec2(dFdx(u), dFdx(v)), dy = vec2(dFdy(u), dFdy(v)); vec3 c = vec3(0.0), E = vec3(0.0); float F = 0.0;
   if (T == 10) { c = vec3(0.40, 0.33, 0.26) * (0.80 + 0.4 * ns(vW.xy * 0.25 + vW.z)); } else if (n.z > 0.5) { c = T == 4 ? vec3(0.60, 0.60, 0.61) : (T == 9 ? vec3(0.42, 0.43, 0.44) : (T == 11 ? vec3(0.56, 0.56, 0.575) : WH)); } else { for (int i = 0; i < 6; i++) { vec2 o_ = vec2(float(i % 3) - 1.0, float(i / 3) - 0.5) * vec2(0.36, 0.5); vec2 p = vec2(u, v) + dx * o_.x + dy * o_.y; c += pat(T, clamp(p.x, 0.001, L - 0.001), p.y); E += em; F += rf; } c /= 6.0; E /= 6.0; F /= 6.0; }
+  if (T != 10 && abs(n.z) < 0.5 && dot(n, uEye - vW) < 0.0) { float gw = (u - 0.48) / max(L - 0.96, 0.1); if (F > 0.28 || (T == 8 && gw > 0.17 && gw < 0.83 && v < H - 1.62)) discard; float d = length(uEye - vW); bool cer = c.r + c.g + c.b < 0.42; vec3 r = (cer ? vec3(0.20) : vec3(0.72, 0.715, 0.70)) * mix(vec3(0.96, 0.98, 1.02), vec3(0.88, 0.845, 0.78), uN) * (0.46 + 0.54 * exp(-d / 70.0)); o = vec4(r, 1.0); return; }
   vec3 col = lit(c, n, vW, 1.0, 0.8);
   if (F > 0.01) { vec3 w = normalize(vW - uEye); float fr = 0.08 + 0.50 * pow(1.0 - abs(dot(w, n)), 3.0); col = mix(col, sky(vec3(reflect(w, n).xy, abs(w.z))) * mix(0.85, 0.5, uN), fr * F); }
   col += E * uN * uLt[b_];
@@ -633,7 +642,7 @@ function kmIn(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.
 function kvMimari(gl, sh, m, geo, D) {
   let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
   const mk = (v, f, at) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); at.forEach((a, i) => { if (a) gl.bindAttribLocation(p, i, a); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = { p }; ['uMVP', 'uO', 'uQ', 'uN', 'uEye', 'uGl', 'uSh', 'uLM', 'uGr', 'uRf', 'uFw', 'uRt', 'uUp', 'uPx', 'uTx', 'uSg', 'uIn', 'uFz', 'uLt', 'uMa', 'uOv', 'uPb'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); }); return u; };
+    const u = { p }; ['uMVP', 'uO', 'uQ', 'uN', 'uEye', 'uGl', 'uSh', 'uLM', 'uGr', 'uRf', 'uFw', 'uRt', 'uUp', 'uPx', 'uTx', 'uSg', 'uIn', 'uFz', 'uLt', 'uMa', 'uOv', 'uPb', 'uIc'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); }); return u; };
   const vb = (arr, attrs, stride) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); attrs.forEach(([loc, n, off, div]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, stride * 4, off * 4); if (div) gl.vertexAttribDivisor(loc, div); }); return b; };
   const O = m.origin, q = m.q;
   const PM = mk(KM_VM, KM_FM, ['aP', 'aL', 'aT']), PF = mk(KM_VF, KM_FF, ['aP', 'aU', 'aN', 'aD']), PI = mk(KM_VI, KM_FI, ['aP', 'aN', 'iP', 'iS', 'iC']), PG = mk(KM_VG, KM_FG, ['aP']), PS = mk(KM_VS, KM_FS, []), PL = mk(KM_VL, KM_FL, ['aP', 'aC', 'aK']), PT = mk(KM_VT, KM_FT, ['aP', 'aU', 'aN']);
@@ -798,6 +807,8 @@ function kvMimari(gl, sh, m, geo, D) {
   const durum = (U, c) => { gl.useProgram(U.p); gl.uniform4f(U.uFz, c.f[0], c.f[1], c.f[2], 99); gl.uniform4f(U.uLt, c.l[0], c.l[1], c.l[2], 0); gl.uniform4f(U.uMa, c.m[0], c.m[1], c.m[2], 1); gl.uniform1f(U.uOv, c.o); gl.uniform1fv(U.uPb, new Float32Array([c.p[0], c.p[1], c.p[2], 9, c.o])); };
   const fbS = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbS); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tD, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let shK = '';
   const golge = (c) => { const k = JSON.stringify([c.f.map(Math.round), c.p.map((x) => Math.round(x * 20)), Math.round(c.o * 20)]); if (k === shK) return; shK = k; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, fbS); gl.viewport(0, 0, sN, sN); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); durum(DI, c); durum(DF, c); drawAll([c.f.some((z) => z > 20) ? DM : null, DF, DI], lm); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+  // kamera (yakın kesme payıyla) bir bloğun içinde mi
+  const icte = (e) => e[2] < 41.5 && [0, 1, 2].some((b) => { const P = e[2] > 26 ? f8[b] : f6[b]; if (kmIn(P, e[0], e[1])) return true; for (let i = 0; i < 8; i++) if (kmIn(P, e[0] + 3.5 * Math.cos(i * 0.785), e[1] + 3.5 * Math.sin(i * 0.785))) return true; return false; });
   return { draw(M, V, w, h, ara) {
     const c = ara || TAM; if (!V.gece) { golge(c); gl.viewport(0, 0, w, h); }
     const N = V.gece ? 1 : 0; const cp = Math.cos(V.pitch); let f = [-cp * Math.sin(V.yaw), cp * Math.cos(V.yaw), -Math.sin(V.pitch)]; const r = [Math.cos(V.yaw), Math.sin(V.yaw), 0], up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], th = Math.tan(0.31), as = w / h;
@@ -805,6 +816,7 @@ function kvMimari(gl, sh, m, geo, D) {
     const set = (U) => { gl.useProgram(U.p); gl.uniform1f(U.uN, N); gl.uniform3f(U.uEye, M.e[0], M.e[1], M.e[2]); gl.uniform1i(U.uGl, 0); gl.uniform1i(U.uSh, 1); gl.uniform1i(U.uGr, 2); gl.uniform1i(U.uRf, 3); gl.uniform1i(U.uTx, 4); gl.uniform1i(U.uSg, 5); gl.uniform1i(U.uIn, 6); gl.uniformMatrix4fv(U.uLM, false, lm); gl.uniformMatrix4fv(U.uMVP, false, M.mvp); durum(U, c); };
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
     [PM, PF, PI].forEach(set); drawAll([ara ? null : PM, PF, PI], M.mvp);
+    if (!ara && geo.VA && icte(M.e)) { gl.useProgram(PM.p); gl.uniform1f(PM.uIc, 1); gl.uniform3f(PM.uO, O[0], O[1], O[2]); gl.uniform1f(PM.uQ, q); gl.depthFunc(gl.LESS); gl.bindVertexArray(geo.VA); const nc = geo.NC || 0; if (nc) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, nc, gl.UNSIGNED_INT, 0); gl.disable(gl.CULL_FACE); } gl.drawElements(gl.TRIANGLES, geo.I.length - nc, gl.UNSIGNED_INT, nc * 4); gl.uniform1f(PM.uIc, 0); gl.depthFunc(gl.LEQUAL); }
     if (ara && c.m.some((x) => x > 0.004)) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1.5, -4); gl.useProgram(PM.p); gl.uniform3f(PM.uO, O[0], O[1], O[2]); gl.uniform1f(PM.uQ, q); gl.bindVertexArray(vaM); gl.drawElements(gl.TRIANGLES, mi.length, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); gl.disable(gl.BLEND); }
     if (c.f[0] >= 40.2) { set(PT); gl.bindVertexArray(vaS); gl.drawArrays(gl.TRIANGLES, 0, sg.length / 8); }
     set(PG); gl.bindVertexArray(vaG); gl.drawElements(gl.TRIANGLES, gi.length, gl.UNSIGNED_INT, 0);
@@ -831,7 +843,7 @@ function kvCreate(canvas, m, geo, zones) {
   const UF = mkP(KV_FS); const pr = UF.p;
   let UD = null, UN = null, UD0 = null; try { UD = mkP(KV_FSD); UN = mkP(KV_FSN); UD0 = mkP(KV_FSD0); } catch (e) { UD = UN = UD0 = null; }
   let U = UF;
-  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vao = gl.createVertexArray(); geo.VA = vao; gl.bindVertexArray(vao);
   const buf = (data, loc, size, type) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, false, 0, 0); };
   // ekran kartlarının doğrudan okuyabildiği biçim (Intel/ANGLE'da 16/8 bitlik 3'lü veriler her karede dönüştürülüyordu)
   buf(Float32Array.from(geo.P), 0, 3, gl.FLOAT); buf(Float32Array.from(geo.Lv), 1, 1, gl.FLOAT); buf(Float32Array.from(geo.Ty), 2, 1, gl.FLOAT);
@@ -1428,7 +1440,7 @@ return {
 visChips, ghostOn: s.ghost ? 'true' : 'false', ghostBg: s.ghost ? '#1B1B1D' : '#FFFFFF', ghostFg: s.ghost ? '#FFFFFF' : '#1B2433', toggleGhost: () => this._set({ ghost: !s.ghost }), explode: s.explode || 0, setExplode: (e) => this._set({ explode: parseFloat(e.target.value) }),
 zLabels, zLines: zLines.map((l) => Object.assign({ c: this._mimOk && s.gece !== false ? '#FFFFFF' : '#1B1B1D' }, l)),
 cvRef: this._cvRef,
-pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/77ef9302eea72a27ed2c63c0e0b0d441.webp' : 'assets/9710207734edd998d2a48adcdcde043e.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
+pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/21bb8d64786561edc048a57dbea6aa0d.webp' : 'assets/1aacafae25ce49ea592bb94cf8c49185.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
 loading: !!s.err || !!s.mimErr || (!s.mim && !s.ready), loadMsg: s.err || (s.mimErr ? 'Tamamlanmış Model Açılamadı' : (s.mimLoad ? '3B Model Yükleniyor…' : '3B Model Yükleniyor…')),
 cpDisp: s.mim ? 'none' : 'flex', insSel: s.mim ? 'false' : 'true', mimSel: s.mim ? 'true' : 'false', insBg: s.mim ? '#1B1B1D' : '#FF6A13', mimBg: s.mim ? '#FF6A13' : '#1B1B1D', bnOn: s.mim ? 'none' : 'block', gcOn: s.mim && s.gece ? 'inline' : 'none', gnOn: s.mim && !s.gece ? 'inline' : 'none',
 insGo: () => { this._mimA = false; this.state = Object.assign({}, this.state || {}, { ghost: true }); this._set({ ghost: true }); if (s.mim) this._mim(false); if (this._fcT || this._tlSel) { this._tlSel = null; this._onTlDate(Date.now()); } },
