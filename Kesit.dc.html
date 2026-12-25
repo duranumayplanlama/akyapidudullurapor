@@ -153,9 +153,10 @@ body{margin:0}
 <sc-for list="{{ zLines }}" as="l" hint-placeholder-count="0"><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.w }};height:1px;background:{{ l.c }};opacity:{{ l.o }};transform-origin:0 50%;transform:rotate({{ l.a }})"></div><div style="position:absolute;left:{{ l.x }};top:{{ l.y }};width:{{ l.d }};height:{{ l.d }};margin:{{ l.dm }};border-radius:50%;background:#1B1B1D;box-shadow:0 0 0 1px rgba(255,255,255,.9)"></div></sc-for>
 <sc-for list="{{ zLabels }}" as="z" hint-placeholder-count="0"><span style="position:absolute;left:{{ z.x }};top:{{ z.y }};transform:translate(-50%,-50%);padding:1px 6px;border-radius:6px;background:{{ z.bg }};color:{{ z.fg }};font:700 {{ z.fs }} Inter,Arial,sans-serif;white-space:nowrap;letter-spacing:.3px">{{ z.t }}</span></sc-for>
 </div>
+<div data-gz="1" style="position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:4"></div>
 <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font:600 14px Inter,Arial,sans-serif;color:#5A6572;pointer-events:none">{{ loadMsg }}</div></sc-if>
 
-<div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+<div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:8px;visibility:{{ gzVis }}">
 <a role="button" onClick="{{ insGo }}" aria-pressed="{{ insSel }}" title="Mevcut Durumu Göster" style="min-height:44px;padding:0 16px;border-radius:999px;background:{{ insBg }};color:#fff;display:inline-flex;align-items:center;gap:8px;font:700 12.5px Inter,Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8h16v13"></path><path d="M4 12.5h16"></path><path d="M4 17h16"></path><path d="M9.5 8v13"></path><path d="M14.5 8v13"></path></svg>Mevcut Durum</a>
 <a role="button" onClick="{{ mimGo }}" aria-pressed="{{ mimSel }}" title="Tamamlanmış Modeli Göster (Tekrar Basınca Gece / Gündüz)" style="min-height:44px;padding:0 16px;border-radius:999px;background:{{ mimBg }};color:#fff;display:inline-flex;align-items:center;gap:8px;font:700 12.5px Inter,Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg style="display:{{ bnOn }}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V6l8-3v18"></path><path d="M13 9l6 2v10"></path><path d="M8 9v.01M8 13v.01M8 17v.01M16 14v.01M16 17v.01"></path></svg><span style="display:{{ gcOn }};font-size:16px;line-height:1" aria-hidden="true">☾</span><span style="display:{{ gnOn }};font-size:16px;line-height:1" aria-hidden="true">☀</span>Tamamlanmış Model</a>
 <a role="button" onClick="{{ toggleSpin }}" aria-label="Modeli 360 Derece Döndür" title="Modeli 360° Döndür" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18);background:{{ spinBg }};color:{{ spinFg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9"></path><path d="M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9"></path></svg></a>
@@ -163,7 +164,7 @@ body{margin:0}
 <a role="button" onClick="{{ zoomOut }}" aria-label="Uzaklaştır" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)">−</a>
 <a role="button" onClick="{{ toggleLate }}" aria-pressed="{{ lateOn }}" aria-label="Gecikmedeki Yerleri Göster/Gizle" title="Gecikmedeki Yerleri Göster/Gizle" style="width:44px;height:44px;border-radius:50%;background:{{ lateBg }};color:{{ lateFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></a>
 </div>
-<div ref="{{ tlRef }}" aria-label="Proje zaman çizelgesi" style="position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 168px);max-width:1100px;bottom:18px;height:74px;touch-action:none;background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 8px 24px rgba(27,36,51,.10),0 1px 0 rgba(255,255,255,.9) inset;font-family:Inter,Arial,sans-serif;cursor:pointer;user-select:none">
+<div ref="{{ tlRef }}" aria-label="Proje zaman çizelgesi" style="visibility:{{ gzVis }};position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 168px);max-width:1100px;bottom:18px;height:74px;touch-action:none;background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 8px 24px rgba(27,36,51,.10),0 1px 0 rgba(255,255,255,.9) inset;font-family:Inter,Arial,sans-serif;cursor:pointer;user-select:none">
 <div style="position:absolute;left:28px;right:28px;top:0;bottom:0">
 <sc-for list="{{ tlYears }}" as="y" hint-placeholder-count="7"><div style="position:absolute;left:{{ y.x }};width:{{ y.w }};top:12px;bottom:10px;background:{{ y.bg }};border-left:1px solid rgba(27,36,51,.07)"></div><div style="position:absolute;left:{{ y.cx }};top:52px;transform:translateX(-50%);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:{{ y.c }};white-space:nowrap">{{ y.lbl }}</div></sc-for>
 <div style="position:absolute;left:0;right:0;top:31px;border-top:1.5px dashed #B9C0C7"></div>
@@ -542,7 +543,7 @@ vec3 icBeton(vec3 n){ float zf = 2.2, zc = 38.7; for (int i = 0; i < 7; i++) { i
   float d = length(uEye - vW), kl = smoothstep(70.0, 15.0, d); vec3 c;
   if (n.z > 0.7) { c = vec3(0.60, 0.60, 0.59) * (0.93 + 0.10 * ns(vW.xy * 0.30) + 0.05 * ns(vW.xy * 2.1)); vec2 g = abs(fract(vW.xy / 6.0) - 0.5) * 6.0; c *= 1.0 - 0.13 * kl * step(2.97, max(g.x, g.y)); }
   else if (n.z < -0.7) { c = vec3(0.455, 0.455, 0.46) * (0.95 + 0.10 * ns(vW.xy * 0.5)); vec2 g = abs(fract(vW.xy / vec2(1.25, 2.5)) - 0.5) * vec2(1.25, 2.5); c *= 1.0 - 0.10 * kl * max(step(0.61, g.x), step(1.235, g.y)); }
-  else { float t = vW.x * abs(n.y) + vW.y * abs(n.x); c = mix(vec3(0.74, 0.735, 0.72), vec3(0.60, 0.60, 0.605), abs(n.x)) * (0.94 + 0.12 * ns(vec2(t, vW.z) * 0.9)); float a = smoothstep(0.0, 1.1, vW.z - zf), b = smoothstep(0.0, 1.3, zc - vW.z); c *= (0.70 + 0.30 * a) * (0.74 + 0.26 * b); float y = fract((vW.z - zf) / 1.25); c *= 1.0 - 0.08 * kl * step(0.98, y); }
+  else { float t = abs(n.x) > 0.707 ? vW.y : vW.x; c = mix(vec3(0.74, 0.735, 0.72), vec3(0.60, 0.60, 0.605), abs(n.x)) * (0.94 + 0.12 * ns(vec2(t, vW.z) * 0.9)); float a = smoothstep(0.0, 1.1, vW.z - zf), b = smoothstep(0.0, 1.3, zc - vW.z); c *= (0.70 + 0.30 * a) * (0.74 + 0.26 * b); float y = fract((vW.z - zf) / 1.25); c *= 1.0 - 0.08 * kl * step(0.98, y); }
   vec3 L = mix(vec3(0.98, 0.99, 1.02), vec3(0.88, 0.845, 0.78), uN) * (0.44 + 0.56 * exp(-d / 70.0)); return c * L; }
 void main(){ if (uIc > 0.5) { if (vLv > 9.5 || vW.z > 38.69) discard; vec3 m = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(m, uEye - vW) < 0.0) m = -m; vec3 r = icBeton(m); r = r * (1.0 + 0.16 * r) / (1.0 + 0.20 * r * r); o = vec4(r, 1.0); return; } int b_ = vW.y < 97.0 ? 0 : (vW.x >= 214.0 ? 2 : 1); float al = uMa[b_]; if (al < 0.004) discard; vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(n, uEye - vW) < 0.0) n = -n; vec3 c; float ao = 1.0;
   if (n.z > 0.8) { c = vW.z > 38.0 ? texture(uRf, (vW.xy - vec2(0.0, -4.0)) / 374.0).rgb : texture(uGr, (vW.xy - vec2(-117.0, -160.0)) / 640.0).rgb; c *= 0.93 + 0.14 * ns(vW.xy * 0.35); }
@@ -638,6 +639,130 @@ function kmZ(x, y) { // çevre arazisinin kotu: güneyde yol (0.00), kuzeyde 4.B
   return 26.55 - 8.45 * s(56, 90, y) - 7.6 * s(118, 196, y);
 }
 function kmIn(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+
+// ---- kat gezintisi: tamamlanmış modelde kat seçimi ve kat içinde yürüyüş ----
+// Yürünebilir alan betonarme modelin kendisinden çıkarılır (döşeme üstü - kolon, perde, cephe). Ek veri indirilmez.
+function kvGez(K) {
+  const { gl, sh, m, geo, canvas, V, req, api, mats } = K;
+  const Z = [3.7, 7.2, 10.7, 14.9, 18.7, 22.9, 26.7, 30.2, 33.7, 38.7];
+  const AD = ['Temel', '5.BK (Asma Kat)', '4.BK', '3.BK (Asma Kat)', '2.BK', '1.BK (Asma Kat)', 'ZK', '1.NK (Asma Kat)', '2.NK', 'Çatı'], KOT = ['137,00', '140,50', '144,00', '148,20', '152,00', '156,20', '160,00', '163,50', '167,00', '172,00'], BL = ['A Blok', 'B Blok', 'C Blok'];
+  const BOY = 1.65, S = 0.5, W = 756, H = 620, OY = 0; // göz yüksekliği, hücre boyu, ızgara
+  const f6 = [0, 1, 2].map((b) => KV_FAC.find((f) => f.L === 6 && f.b === b).p), f8 = [0, 1, 2].map((b) => KV_FAC.find((f) => f.L === 8 && f.b === b).p);
+  const pol = (b, L) => (Z[L] > 26 ? f8 : f6)[b];
+  // --- işaret çizimi ---
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec3 aP; in vec2 aU; uniform mat4 uM; out vec2 vU; out vec3 vP; void main(){ vU = aU; vP = aP; gl_Position = uM * vec4(aP, 1.0); }`));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float; in vec2 vU; in vec3 vP; out vec4 o; uniform int uK; uniform float uA; uniform float uH; uniform vec2 uP[64]; uniform int uN;
+float sg(vec2 q, vec2 a, vec2 b){ vec2 d = b - a; return length(q - a - d * clamp(dot(q - a, d) / dot(d, d), 0.0, 1.0)); }
+void main(){ vec3 O = vec3(1.0, 0.416, 0.075); vec4 c = vec4(0.0);
+  if (uK == 0) { float h = vU.y, e = min(h, uH - h); c = vec4(O, 0.64); float w = fwidth(h) * 1.6 + 0.10; if (e < w) c = vec4(1.0, 0.93, 0.86, 0.95); }
+  else if (uK == 1) { bool in_ = false; int j = uN - 1; for (int i = 0; i < uN; i++) { vec2 a = uP[i], b = uP[j]; if ((a.y > vP.y) != (b.y > vP.y) && vP.x < (b.x - a.x) * (vP.y - a.y) / (b.y - a.y) + a.x) in_ = !in_; j = i; } if (!in_) discard; c = vec4(O, 0.60); }
+  else if (uK == 2) { float r = length(vU), w = fwidth(r) * 1.2; float a = smoothstep(0.98 + w, 0.98 - w, r) * smoothstep(0.80 - w, 0.80 + w, r); float d = smoothstep(0.17 + w, 0.17 - w, r); c = vec4(mix(vec3(1.0), O, d), max(max(a * 0.95, d), 0.20 * smoothstep(0.9, 0.7, r))); }
+  else { float d = min(sg(vU, vec2(-0.62, -0.32), vec2(0.0, 0.36)), sg(vU, vec2(0.62, -0.32), vec2(0.0, 0.36))), w = fwidth(d); float k = smoothstep(0.20 + w, 0.20 - w, d), g = smoothstep(0.30 + w, 0.30 - w, d); c = vec4(mix(vec3(0.08), uK == 4 ? O : vec3(1.0), k), max(k, g * 0.55)); }
+  if (c.a < 0.01) discard; o = vec4(c.rgb, c.a * uA); }`));
+  gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aU'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const U = {}; ['uM', 'uK', 'uA', 'uH', 'uP', 'uN'].forEach((k) => { U[k] = gl.getUniformLocation(p, k); });
+  const va = gl.createVertexArray(), bf = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(null);
+  const ciz = (d, k, a, h, P) => { gl.useProgram(p); gl.uniformMatrix4fv(U.uM, false, mats().mvp); gl.uniform1i(U.uK, k); gl.uniform1f(U.uA, a); gl.uniform1f(U.uH, h || 1); if (P) { const f = new Float32Array(128); P.forEach((q, i) => { f[i * 2] = q[0]; f[i * 2 + 1] = q[1]; }); gl.uniform2fv(U.uP, f); gl.uniform1i(U.uN, P.length); } gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.drawArrays(gl.TRIANGLES, 0, d.length / 5); gl.disable(gl.BLEND); gl.depthMask(true); gl.bindVertexArray(null); };
+  const kare = (x, y, z, yaw, r) => { const c = Math.cos(yaw), s = Math.sin(yaw); return [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].reduce((o, q) => { o.push(x + r * (q[0] * c - q[1] * s), y + r * (q[0] * s + q[1] * c), z, q[0], q[1]); return o; }, []); };
+  // --- ışın ---
+  const isin = (cx, cy) => { const R = canvas.getBoundingClientRect(), nx = (cx - R.left) / R.width * 2 - 1, ny = 1 - (cy - R.top) / R.height * 2, t = Math.tan((V.fov || 0.62) / 2), as = R.width / Math.max(1, R.height), cp = Math.cos(V.pitch); const f = [-cp * Math.sin(V.yaw), cp * Math.cos(V.yaw), -Math.sin(V.pitch)], r = [Math.cos(V.yaw), Math.sin(V.yaw), 0], u = [r[1] * f[2], -r[0] * f[2], r[0] * f[1] - r[1] * f[0]]; const d = [0, 1, 2].map((i) => f[i] + r[i] * nx * t * as + u[i] * ny * t), l = Math.hypot(...d); return { e: mats().e, d: d.map((v) => v / l) }; };
+  // --- dışarıdan kat bulma ---
+  const katBul = (cx, cy) => { const M = K.mim(); if (!M) return null; const { e, d } = isin(cx, cy); let b_ = null, T = 1e9;
+    [0, 1, 2].forEach((b) => { [[f6[b], 10.7, 26.7], [f8[b], 26.7, 40.1]].forEach(([P, z0, z1]) => { for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length], ux = c[0] - a[0], uy = c[1] - a[1], L = Math.hypot(ux, uy); if (L < 0.02) continue; const n = [uy / L, -ux / L], dn = d[0] * n[0] + d[1] * n[1]; if (dn >= -1e-4) continue; const t = ((a[0] + n[0] * 0.35 - e[0]) * n[0] + (a[1] + n[1] * 0.35 - e[1]) * n[1]) / dn; if (t <= 0 || t >= T) continue; const x = e[0] + d[0] * t, y = e[1] + d[1] * t, z = e[2] + d[2] * t, s = ((x - a[0]) * ux + (y - a[1]) * uy) / L; if (s < -0.35 || s > L + 0.35 || z < z0 || z > z1) continue; if (z < M.gz(x + n[0] * 1.5, y + n[1] * 1.5) - 0.2) continue; let k = 0; for (let q = 0; q < 10; q++) if (z >= Z[q]) k = q; T = t; b_ = { b, L: k, x, y, n }; } });
+      if (d[2] < 0) { const t = (38.75 - e[2]) / d[2]; if (t > 0 && t < T) { const x = e[0] + d[0] * t, y = e[1] + d[1] * t; if (kmIn(f8[b], x, y)) { T = t; b_ = { b, L: 9, x, y, n: null }; } } } });
+    if (b_ && d[2] < 0) { let t = 0; for (let i = 0; i < 60; i++) { t += T / 61; const x = e[0] + d[0] * t, y = e[1] + d[1] * t, z = e[2] + d[2] * t; if (z < 27 && z < M.gz(x, y) - 1 && ![0, 1, 2].some((b) => kmIn(f6[b], x, y))) return null; } }
+    return b_; };
+  // --- yürünebilir alan ---
+  const IZ = {}; const ix = (x, y) => { const i = Math.floor(x / S), j = Math.floor((y - OY) / S); return i < 1 || j < 1 || i >= W - 1 || j >= H - 1 ? -1 : j * W + i; };
+  const izgara = (L) => { if (IZ[L]) return IZ[L]; const z = Z[L], fl = new Uint8Array(W * H), ob = new Uint8Array(W * H), O = m.origin, q = m.q, P = geo.P, I = geo.I;
+    const hat = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.2) + 1; for (let i = 0; i <= n; i++) { const k = ix(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); if (k >= 0) ob[k] = 1; } };
+    const zl = (z - 0.14 - O[2]) / q, zh = (z + 0.14 - O[2]) / q, o0 = (z + 0.3 - O[2]) / q, o1 = (z + 1.9 - O[2]) / q;
+    for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, za = P[a + 2], zb = P[b + 2], zc = P[c + 2], lo = Math.min(za, zb, zc), hi = Math.max(za, zb, zc);
+      if (lo > zl && hi < zh) { const x0 = (O[0] + P[a] * q) / S, y0 = (O[1] + P[a + 1] * q - OY) / S, x1 = (O[0] + P[b] * q) / S, y1 = (O[1] + P[b + 1] * q - OY) / S, x2 = (O[0] + P[c] * q) / S, y2 = (O[1] + P[c + 1] * q - OY) / S; const ar = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(ar) < 1e-6) continue;
+        const j0 = Math.max(0, Math.ceil(Math.min(y0, y1, y2) - 0.5)), j1 = Math.min(H - 1, Math.floor(Math.max(y0, y1, y2) - 0.5)); for (let j = j0; j <= j1; j++) { const y = j + 0.5; let xa = 1e9, xb = -1e9; const kn = (ax, ay, bx, by) => { if ((ay <= y) !== (by <= y)) { const x = ax + (bx - ax) * (y - ay) / (by - ay); if (x < xa) xa = x; if (x > xb) xb = x; } }; kn(x0, y0, x1, y1); kn(x1, y1, x2, y2); kn(x2, y2, x0, y0); const i0 = Math.max(0, Math.ceil(xa - 0.5)), i1 = Math.min(W - 1, Math.floor(xb - 0.5)); for (let i = i0; i <= i1; i++) fl[j * W + i] = 1; } }
+      else if (lo < o1 && hi > o0) { const X = [a, b, c].map((v) => [O[0] + P[v] * q, O[1] + P[v + 1] * q]); hat(X[0][0], X[0][1], X[1][0], X[1][1]); hat(X[1][0], X[1][1], X[2][0], X[2][1]); hat(X[2][0], X[2][1], X[0][0], X[0][1]); } }
+    if (L >= 2) [0, 1, 2].forEach((b) => { const F = pol(b, L); F.forEach((a, i) => { const c = F[(i + 1) % F.length]; hat(a[0], a[1], c[0], c[1]); }); });
+    if (L === 9) K.mim().dolu.forEach((r) => { r.forEach((a, i) => { const c = r[(i + 1) % 4], d = r[(i + 3) % 4]; hat(a[0], a[1], c[0], c[1]); for (let k = 0.1; k < 1; k += 0.1) hat(a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, d[0] + (r[(i + 2) % 4][0] - d[0]) * k, d[1] + (r[(i + 2) % 4][1] - d[1]) * k); }); });
+    for (let k = W; k < W * H - W; k++) if (!fl[k] && ((fl[k - 1] && fl[k + 1]) || (fl[k - W] && fl[k + W]))) fl[k] = 2;
+    const fr = new Uint8Array(W * H), lab = new Int32Array(W * H), al = [0]; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; let v = 1; for (let a = -1; a < 2 && v; a++) for (let b = -1; b < 2; b++) { const n = k + a * W + b; if (!fl[n] || ob[n]) { v = 0; break; } } fr[k] = v; }
+    const st = []; for (let k = 0; k < W * H; k++) if (fr[k] && !lab[k]) { const id = al.length; let n = 0; st.push(k); lab[k] = id; while (st.length) { const c = st.pop(); n++; [c - 1, c + 1, c - W, c + W].forEach((v) => { if (fr[v] && !lab[v]) { lab[v] = id; st.push(v); } }); } al.push(n); }
+    return (IZ[L] = { fr, ob, lab, al }); };
+  const mer = (k) => [(k % W + 0.5) * S, (Math.floor(k / W) + 0.5) * S + OY];
+  const yakin = (G, x, y, R, ok) => { const i0 = Math.floor(x / S), j0 = Math.floor((y - OY) / S), n = Math.ceil(R / S); let b = -1, B = 1e9; for (let j = Math.max(1, j0 - n); j <= Math.min(H - 2, j0 + n); j++) for (let i = Math.max(1, i0 - n); i <= Math.min(W - 2, i0 + n); i++) { const d = (i - i0) * (i - i0) + (j - j0) * (j - j0); if (d < B) { const k = j * W + i; if (G.fr[k] && ok(k)) { B = d; b = k; } } } return b; };
+  const acik = (G, x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.2); for (let i = 1; i <= n; i++) { const k = ix(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); if (k < 0 || !G.fr[k]) return false; } return true; };
+  const uzak = (G, x, y, dx, dy, R) => { let s = 0; for (let t = 0.2; t <= R; t += 0.2) { const k = ix(x + dx * t, y + dy * t); if (k < 0 || !G.fr[k]) break; s = t; } return s; };
+  // en kısa yol (A*), sonra gereksiz köşeleri atma
+  const yol = (G, x0, y0, k1) => { let k0 = ix(x0, y0); if (k0 < 0 || !G.fr[k0]) k0 = yakin(G, x0, y0, 4, (k) => G.lab[k] === G.lab[k1]); const E = mer(k1); if (k0 < 0) return null; if (acik(G, x0, y0, E[0], E[1])) return [[x0, y0], E]; const g = new Float32Array(W * H).fill(1e9), pr = new Int32Array(W * H).fill(-1), h = [], hx = k1 % W, hy = Math.floor(k1 / W); const hh = (k) => { const a = Math.abs(k % W - hx), b = Math.abs(Math.floor(k / W) - hy); return Math.max(a, b) + 0.414 * Math.min(a, b); };
+    const it = (f, k) => { let i = h.push([f, k]) - 1; while (i) { const q = (i - 1) >> 1; if (h[q][0] <= h[i][0]) break; [h[q], h[i]] = [h[i], h[q]]; i = q; } }; const al = () => { const r = h[0], e = h.pop(); if (h.length) { h[0] = e; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= h.length) break; if (c + 1 < h.length && h[c + 1][0] < h[c][0]) c++; if (h[i][0] <= h[c][0]) break; [h[c], h[i]] = [h[i], h[c]]; i = c; } } return r; };
+    g[k0] = 0; it(hh(k0), k0); const N = [[1, 1], [-1, 1], [W, 1], [-W, 1], [W + 1, 1.414], [W - 1, 1.414], [-W + 1, 1.414], [-W - 1, 1.414]]; while (h.length) { const [f, k] = al(); if (k === k1) break; if (f > g[k] + hh(k) + 1e-3) continue; for (const [o, c] of N) { const n = k + o; if (!G.fr[n]) continue; const v = g[k] + c; if (v < g[n] - 1e-4) { g[n] = v; pr[n] = k; it(v + hh(n), n); } } }
+    if (pr[k1] < 0 && k1 !== k0) return null; const R = []; for (let k = k1; k >= 0; k = pr[k]) R.push(mer(k)); R.reverse(); R[0] = [x0, y0]; const o = [R[0]]; let i = 0; while (i < R.length - 1) { let j = R.length - 1; while (j > i + 1 && !acik(G, R[i][0], R[i][1], R[j][0], R[j][1])) j--; o.push(R[j]); i = j; } return o; };
+  // --- durum ---
+  let hov = null, hovA = 0, Y = null, kay = null, mek = false, surk = null, imle = null, son = 0, raf = 0, ipT = 0, dok = false; const tus = {};
+  const acD = (a, b) => { let d = (b - a) % 6.28318530718; if (d > 3.14159265) d -= 6.28318530718; if (d < -3.14159265) d += 6.28318530718; return d; };
+  const kam = (e, yaw, pitch, fov) => { const c = Math.cos(pitch); V.yaw = yaw; V.pitch = pitch; V.fov = fov; V.dist = 1; V.tgt = [e[0] - c * Math.sin(yaw), e[1] + c * Math.cos(yaw), e[2] - Math.sin(pitch)]; };
+  const FOV = () => (canvas.clientWidth < canvas.clientHeight ? 1.25 : 1.05);
+  const otur = () => kam([Y.x, Y.y, Z[Y.L] + BOY], Y.yaw, Y.pitch, FOV());
+  // --- arayüz ---
+  let ui = null; const el = (t, css, tx) => { const e = document.createElement(t); e.style.cssText = css; if (tx !== undefined) e.textContent = tx; return e; }; const YZ = 'font-family:Inter,Arial,sans-serif;'; const KP = YZ + 'pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;border:0;';
+  const kur = () => { const r = api.gzEl && api.gzEl(); if (!r) return null; if (ui && ui.r === r && ui.et.parentNode === r) return ui; r.textContent = '';
+    const et = el('div', YZ + 'position:absolute;left:0;top:0;display:none;pointer-events:none;background:rgba(27,27,29,.94);color:#fff;border-radius:12px;padding:8px 13px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35);border-left:4px solid #FF6A13'); const e1 = el('div', 'font-size:14px;font-weight:800'), e2 = el('div', 'font-size:11.5px;font-weight:600;color:#FFB27F;margin-top:2px'); et.append(e1, e2);
+    const ip = el('div', YZ + 'position:absolute;left:50%;top:16px;transform:translateX(-50%);display:none;pointer-events:none;background:rgba(27,27,29,.82);color:#fff;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:600;white-space:nowrap', 'Gezmek istediğiniz kata tıklayın');
+    const bs = el('div', YZ + 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;display:none');
+    const ck = el('button', KP + 'position:absolute;left:16px;top:16px;min-height:44px;padding:0 18px;border-radius:999px;background:#FF6A13;color:#fff;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)', '← Dışarı Çık'); ck.type = 'button'; ck.onclick = () => cik();
+    const bl = el('div', 'position:absolute;right:16px;top:16px;min-height:44px;box-sizing:border-box;padding:0 18px;border-radius:999px;background:rgba(27,27,29,.9);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap');
+    const ls = el('div', 'position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;background:rgba(27,27,29,.82);border-radius:16px;padding:8px'); const kt = []; for (let L = 9; L >= 0; L--) { const b = el('button', KP + 'display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:34px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:700;background:transparent;color:#fff'); b.type = 'button'; b.append(el('span', '', AD[L].replace('Asma Kat', 'Asma')), el('span', 'font-weight:600;opacity:.65;font-size:11px', KOT[L])); b.setAttribute('aria-label', AD[L] + ' katına geç'); b.onclick = () => katGec(L); ls.append(b); kt[L] = b; }
+    const yr = el('div', 'position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(27,27,29,.82);color:#fff;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:600;white-space:nowrap;transition:opacity .6s');
+    const pd = el('div', 'position:absolute;left:16px;bottom:20px;display:none;grid-template-columns:repeat(3,48px);gap:6px'); [['', ''], ['w', '▲'], ['', ''], ['a', '◀'], ['s', '▼'], ['d', '▶']].forEach(([k, t]) => { if (!k) { pd.append(el('span', '')); return; } const b = el('button', KP + 'touch-action:none;width:48px;height:48px;border-radius:14px;background:rgba(27,27,29,.82);color:#fff;font-size:16px', t); b.type = 'button'; b.setAttribute('aria-label', { w: 'İleri', s: 'Geri', a: 'Sola dön', d: 'Sağa dön' }[k]); b.onpointerdown = (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} tus[k] = true; Y && (Y.yol = null); don(); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { tus[k] = false; }; b.oncontextmenu = (e) => e.preventDefault(); pd.append(b); });
+    const kr = el('div', 'position:absolute;left:0;top:0;right:0;bottom:0;background:#14161b;opacity:0;pointer-events:none;transition:opacity .22s'); bs.append(ck, bl, ls, yr, pd); r.append(et, ip, kr, bs); ui = { r, et, e1, e2, ip, bs, bl, kt, yr, pd, kr, ls }; return ui; };
+  const yaz = () => { const u = kur(); if (!u) return; u.bs.style.display = Y ? 'block' : 'none'; if (!Y) return; const dar = canvas.clientWidth < 700, kb = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; u.bl.textContent = BL[Y.b] + ' · ' + AD[Y.L] + ' · ' + KOT[Y.L]; u.kt.forEach((b, L) => { const s = L === Y.L; b.style.background = s ? '#FF6A13' : 'transparent'; b.setAttribute('aria-pressed', s ? 'true' : 'false'); b.lastChild.style.display = dar ? 'none' : ''; b.style.minHeight = dar ? '36px' : '34px'; }); u.pd.style.display = kb || dar ? 'grid' : 'none'; u.yr.textContent = kb || dar ? 'Yürümek için zemine dokunun' : 'Zemine tıklayın: yürü  ·  Sürükleyin: etrafa bak  ·  W A S D veya ok tuşları'; if (dar) { u.yr.style.left = 'auto'; u.yr.style.right = '16px'; u.yr.style.transform = 'none'; } };
+  const ipucu = () => { if (!ui) return; ui.yr.style.opacity = '1'; clearTimeout(ipT); ipT = setTimeout(() => { if (ui) ui.yr.style.opacity = '0'; }, 9000); };
+  const etiket = (cx, cy) => { const u = kur(); if (!u) return; if (!hov || Y || mek) { u.et.style.display = 'none'; return; } u.e1.textContent = BL[hov.b] + ' · ' + AD[hov.L] + ' · ' + KOT[hov.L]; u.e2.textContent = dok ? 'İçeri girmek için tekrar dokunun' : 'İçeri girmek için tıklayın'; u.et.style.display = 'block'; const R = canvas.getBoundingClientRect(), w = u.et.offsetWidth, h = u.et.offsetHeight; let x = cx - R.left + 18, y = cy - R.top - h - 14; if (x + w > R.width - 8) x = cx - R.left - w - 18; x = Math.max(8, x); if (y < 8) y = cy - R.top + 22; u.et.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; };
+  // --- giriş, çıkış, kat değişimi ---
+  const bakis = (G, x, y, yaw) => { let b = yaw, B = -1; for (let i = -4; i <= 4; i++) { const a = yaw + i * 0.26, s = Math.min(45, uzak(G, x, y, -Math.sin(a), Math.cos(a), 45)) - Math.abs(i) * 1.5; if (s > B) { B = s; b = a; } } return b; };
+  const yerles = (L, b, x, y) => { const G = izgara(L), P = pol(b, L), ic = (k) => { if (L < 2) return true; const q = mer(k); return kmIn(P, q[0], q[1]); }; let k = yakin(G, x, y, 60, (q) => G.al[G.lab[q]] > 400 && ic(q)); if (k < 0) k = yakin(G, x, y, 300, (q) => G.al[G.lab[q]] > 100 && ic(q)); return k < 0 ? null : mer(k); };
+  const gir = (h) => { if (mek) return; mek = true; hov = null; if (ui) ui.et.style.display = 'none'; if (V.spinOn) { V.spinOn = false; if (api.onSpinStop) api.onSpinStop(); } const e0 = mats().e; kay = { yaw: V.yaw, pitch: V.pitch, dist: V.dist, tgt: V.tgt.slice() }; const y0 = V.yaw, p0 = V.pitch;
+    const n = h.n || [Math.sin(V.yaw), -Math.cos(V.yaw)], q = yerles(h.L, h.b, h.x - (h.n ? n[0] * 7 : 0), h.y - (h.n ? n[1] * 7 : 0)); if (!q) { mek = false; kay = null; return; }
+    const G = izgara(h.L), hz = bakis(G, q[0], q[1], Math.atan2(n[0], -n[1])); V.gez = { z: Z[h.L] }; V.yak = 0.2; if (api.onGez) api.onGez(true); const e1 = [q[0], q[1], Z[h.L] + BOY], c = h.n ? [h.x + n[0] * 16, h.y + n[1] * 16, e1[2] + 1] : [q[0] + n[0] * 10, q[1] + n[1] * 10, e1[2] + 14], dy = acD(y0, hz), t0 = performance.now(), T = 1900;
+    const ad = () => { const s = Math.min(1, (performance.now() - t0) / T), k = s * s * s * (s * (s * 6 - 15) + 10), a = (1 - k) * (1 - k), b = 2 * k * (1 - k), g = k * k; kam([0, 1, 2].map((i) => e0[i] * a + c[i] * b + e1[i] * g), y0 + dy * k, p0 + (0.05 - p0) * k, 0.62 + (FOV() - 0.62) * k); V.sis = s; req(); if (s < 1) { requestAnimationFrame(ad); return; } mek = false; Y = { b: h.b, L: h.L, x: q[0], y: q[1], yaw: y0 + dy, pitch: 0.05, yol: null }; otur(); yaz(); ipucu(); req(); }; requestAnimationFrame(ad); };
+  const karart = (fn) => { const u = kur(); mek = true; if (u) u.kr.style.opacity = '1'; setTimeout(() => { try { fn(); } finally { mek = false; req(); setTimeout(() => { if (ui) ui.kr.style.opacity = '0'; }, 60); } }, 250); };
+  const cik = () => { if (!Y || mek) return; karart(() => { Y = null; imle = null; Object.keys(tus).forEach((k) => { tus[k] = false; }); V.gez = null; V.yak = 0; V.fov = 0; Object.assign(V, kay); kay = null; canvas.style.cursor = 'grab'; yaz(); if (api.onGez) api.onGez(false); }); };
+  const katGec = (L) => { if (!Y || mek || L === Y.L) return; karart(() => { const q = yerles(L, Y.b, Y.x, Y.y); if (!q) return; Y.L = L; Y.x = q[0]; Y.y = q[1]; Y.yol = null; imle = null; V.gez = { z: Z[L] }; const G = izgara(L); if (uzak(G, Y.x, Y.y, -Math.sin(Y.yaw), Math.cos(Y.yaw), 6) < 5) Y.yaw = bakis(G, Y.x, Y.y, Y.yaw); otur(); yaz(); }); };
+  // --- yürüyüş ---
+  const oklar = () => { const G = izgara(Y.L), f = [-Math.sin(Y.yaw), Math.cos(Y.yaw)], r = [f[1], -f[0]], cx = Y.x + f[0] * 3.9, cy = Y.y + f[1] * 3.9; return [[f, 0, 0.95, 0], [[-r[0], -r[1]], -1.15, 0.1, 1.5707963], [r, 1.15, 0.1, -1.5707963], [[-f[0], -f[1]], 0, -0.75, 3.1415927]].map(([d, a, b, t], i) => ({ i, d, x: cx + r[0] * a + f[0] * b, y: cy + r[1] * a + f[1] * b, a: Y.yaw + t, s: uzak(G, Y.x, Y.y, d[0], d[1], 9) })).filter((o) => o.s > 1.6); };
+  const hedef = (cx, cy) => { const G = izgara(Y.L), { d } = isin(cx, cy), h = Math.hypot(d[0], d[1]) || 1, ux = d[0] / h, uy = d[1] / h; let R = d[2] < -0.01 ? BOY * h / -d[2] : 14; const zm = d[2] < -0.01 && R <= 60; R = Math.min(R, 60); const ox = Y.x + ux * R, oy = Y.y + uy * R; if (zm) { const o = oklar().find((q) => Math.hypot(q.x - ox, q.y - oy) < 0.55); if (o) return { ok: o }; }
+    let s = 0; for (let t = 0.2; t <= R; t += 0.2) { const k = ix(Y.x + ux * t, Y.y + uy * t); if (k < 0 || G.ob[k]) { s = Math.max(s * 0.45, s - 2.2); break; } s = t; } const k0 = ix(Y.x, Y.y), l = G.lab[k0]; const k = yakin(G, Y.x + ux * s, Y.y + uy * s, 3, (q) => G.lab[q] === l); if (k < 0) return null; const q = mer(k); return Math.hypot(q[0] - Y.x, q[1] - Y.y) < 0.7 ? null : { k, x: q[0], y: q[1] }; };
+  const yuru = (P, don_) => { let D = 0; const s = [0]; for (let i = 1; i < P.length; i++) { D += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); s.push(D); } if (D < 0.3) return; Y.yol = { P, s, D, t: 0, T: Math.max(0.55, Math.min(4.5, D / 5.5)), don: don_ }; ui && (ui.yr.style.opacity = '0'); don(); };
+  const don = () => { if (raf) return; son = performance.now(); raf = requestAnimationFrame(adim); };
+  const adim = (now) => { raf = 0; if (!Y || mek) return; const dt = Math.min(0.05, Math.max(0.001, (now - son) / 1000)); son = now; let ak = false; const G = izgara(Y.L);
+    if (Y.yol) { ak = true; const q = Y.yol; q.t += dt; const u = Math.min(1, q.t / q.T), d = q.D * (u * u * (3 - 2 * u)); let i = 1; while (i < q.s.length - 1 && q.s[i] < d) i++; const k = Math.min(1, (d - q.s[i - 1]) / Math.max(1e-6, q.s[i] - q.s[i - 1])), A = q.P[i - 1], B = q.P[i]; Y.x = A[0] + (B[0] - A[0]) * k; Y.y = A[1] + (B[1] - A[1]) * k; if (q.don && !surk) { Y.yaw += acD(Y.yaw, Math.atan2(-(B[0] - A[0]), B[1] - A[1])) * Math.min(1, dt * 4); Y.pitch += (0.05 - Y.pitch) * Math.min(1, dt * 2.5); } if (u >= 1) Y.yol = null; }
+    const tr = (tus.d || tus.arrowright ? 1 : 0) - (tus.a || tus.arrowleft ? 1 : 0), il = (tus.w || tus.arrowup ? 1 : 0) - (tus.s || tus.arrowdown ? 1 : 0), yn = (tus.e ? 1 : 0) - (tus.q ? 1 : 0); if (tr) { Y.yaw -= tr * dt * 1.5; ak = true; }
+    if (il || yn) { ak = true; const v = (tus.shift ? 9 : 4.2) * dt, f = [-Math.sin(Y.yaw), Math.cos(Y.yaw)], dx = (f[0] * il + f[1] * yn) * v, dy = (f[1] * il - f[0] * yn) * v, ser = (x, y) => { const k = ix(x, y); return k >= 0 && G.fr[k]; }; if (ser(Y.x + dx, Y.y + dy)) { Y.x += dx; Y.y += dy; } else if (ser(Y.x + dx, Y.y)) Y.x += dx; else if (ser(Y.x, Y.y + dy)) Y.y += dy; }
+    otur(); req(); if (ak) raf = requestAnimationFrame(adim); };
+  const git = (h) => { if (!h) return; imle = null; if (h.ok) { const o = h.ok; yuru([[Y.x, Y.y], [Y.x + o.d[0] * Math.min(o.s, 8), Y.y + o.d[1] * Math.min(o.s, 8)]], o.i !== 3); return; } const P = yol(izgara(Y.L), Y.x, Y.y, h.k); if (P) yuru(P, true); };
+  const yaziyor = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+  const kd = (e) => { if (!Y || e.ctrlKey || e.metaKey || e.altKey || yaziyor()) return; const k = e.key.toLowerCase(); if (k === 'escape') { e.preventDefault(); cik(); return; } if (/^(w|a|s|d|q|e|shift|arrowup|arrowdown|arrowleft|arrowright)$/.test(k)) { if (k !== 'shift') { e.preventDefault(); Y.yol = null; if (ui) ui.yr.style.opacity = '0'; } tus[k] = true; imle = null; don(); } };
+  const ku = (e) => { tus[e.key.toLowerCase()] = false; }; const bos = () => { Object.keys(tus).forEach((k) => { tus[k] = false; }); }; window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', bos);
+  // --- dışarıya açılan uçlar ---
+  let hr = 0, hx = 0, hy = 0; const ustu = () => { hr = 0; if (mek) return; if (Y) { const h = hedef(hx, hy); imle = h; canvas.style.cursor = h ? 'pointer' : 'grab'; req(); return; } if (!V.mim) return; const h = katBul(hx, hy), a = hov ? hov.b * 10 + hov.L : -1, b = h ? h.b * 10 + h.L : -1; hov = h; if (a !== b) { hovA = 0; req(); } canvas.style.cursor = h ? 'pointer' : 'grab'; etiket(hx, hy); };
+  const G_ = {
+    down(e) { dok = e.pointerType === 'touch'; if (mek) return true; if (!Y) return false; e.preventDefault(); surk = { x: e.clientX, y: e.clientY, yaw: Y.yaw, pitch: Y.pitch, m: false }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} return true; },
+    move(e, dr) { if (mek) return true; if (Y) { if (surk) { const dx = e.clientX - surk.x, dy = e.clientY - surk.y; if (Math.abs(dx) + Math.abs(dy) > 5) surk.m = true; if (surk.m) { const k = FOV() / Math.max(200, canvas.clientHeight); Y.yaw = surk.yaw + dx * k; Y.pitch = Math.max(-1.2, Math.min(1.2, surk.pitch - dy * k)); imle = null; canvas.style.cursor = 'grabbing'; otur(); req(); } return true; } if (e.pointerType !== 'touch') { hx = e.clientX; hy = e.clientY; if (!hr) hr = requestAnimationFrame(ustu); } return true; }
+      if (V.mim && !dr && e.pointerType !== 'touch') { hx = e.clientX; hy = e.clientY; if (!hr) hr = requestAnimationFrame(ustu); } else if (dr && hov) { hov = null; etiket(); req(); } return false; },
+    up(e) { if (!Y) return mek; const s = surk; surk = null; canvas.style.cursor = 'grab'; if (s && !s.m && !mek && e.type === 'pointerup' && e.button === 0) git(hedef(e.clientX, e.clientY)); return true; },
+    tap(e) { if (!V.mim || Y || mek) return; const h = katBul(e.clientX, e.clientY); if (e.pointerType === 'touch') { const ay = h && hov && h.b === hov.b && h.L === hov.L; if (!ay) { hov = h; hovA = 0; etiket(e.clientX, e.clientY); req(); return; } } if (h) gir(h); },
+    leave() { if (!Y && hov && !dok) { hov = null; etiket(); req(); } if (Y && imle) { imle = null; req(); } },
+    wheel(e) { if (!Y) return mek; if (!mek) { const f = e.deltaY < 0 ? 1 : -1, d = [-Math.sin(Y.yaw) * f, Math.cos(Y.yaw) * f], s = uzak(izgara(Y.L), Y.x, Y.y, d[0], d[1], 3.5); if (s > 0.4 && !Y.yol) yuru([[Y.x, Y.y], [Y.x + d[0] * s, Y.y + d[1] * s]], false); } return true; },
+    aktif: () => !!Y || mek,
+    kare() { const u = kur(), ac = V.mim && K.mim(); if (u) u.ip.style.display = ac && !Y && !mek && !hov ? 'block' : 'none'; if (!ac) { if (hov) { hov = null; etiket(); } return; }
+      if (Y && !mek) { const z = Z[Y.L] + (Y.L === 9 ? 0.09 : 0.05); if (!Y.yol) oklar().forEach((o) => ciz(kare(o.x, o.y, z, o.a, 0.42), imle && imle.ok && imle.ok.i === o.i ? 4 : 3, 0.95)); if (imle && !imle.ok) { const d = Math.hypot(imle.x - Y.x, imle.y - Y.y); ciz(kare(imle.x, imle.y, z + 0.01, 0, 0.42 + d * 0.012), 2, 1); } return; }
+      if (hov && !mek) { hovA = Math.min(1, hovA + 0.2); const L = hov.L, P = pol(hov.b, L), z0 = L === 9 ? 38.7 : Z[L], z1 = L === 9 ? 40.25 : Z[L + 1], o = [], w = 0.62; P.forEach((a, i) => { const c = P[(i + 1) % P.length], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l < 0.02) return; const n = [(c[1] - a[1]) / l * w, -(c[0] - a[0]) / l * w], t = [(c[0] - a[0]) / l * 0.25, (c[1] - a[1]) / l * 0.25], A = [a[0] + n[0] - t[0], a[1] + n[1] - t[1]], B = [c[0] + n[0] + t[0], c[1] + n[1] + t[1]]; [[A, 0], [B, 0], [B, 1], [A, 0], [B, 1], [A, 1]].forEach(([q, k]) => o.push(q[0], q[1], k ? z1 : z0, 0, k ? z1 - z0 : 0)); }); ciz(o, 0, hovA, z1 - z0); if (L === 9) { const x = P.map((q) => q[0]), y = P.map((q) => q[1]), a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y); ciz([a, c, 38.9, 0, 0, b, c, 38.9, 0, 0, b, d, 38.9, 0, 0, a, c, 38.9, 0, 0, b, d, 38.9, 0, 0, a, d, 38.9, 0, 0], 1, hovA, 1, P); } if (hovA < 1) setTimeout(req, 0); } },
+    destroy() { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', bos); }, _t: { gir, katBul, hedef, git, izgara, katGec, cik, y: () => Y, mek: () => mek }
+  };
+  return G_;
+}
 
 function kvMimari(gl, sh, m, geo, D) {
   let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
@@ -811,12 +936,12 @@ function kvMimari(gl, sh, m, geo, D) {
   const icte = (e) => e[2] < 41.5 && [0, 1, 2].some((b) => { const P = e[2] > 26 ? f8[b] : f6[b]; if (kmIn(P, e[0], e[1])) return true; for (let i = 0; i < 8; i++) if (kmIn(P, e[0] + 3.5 * Math.cos(i * 0.785), e[1] + 3.5 * Math.sin(i * 0.785))) return true; return false; });
   return { draw(M, V, w, h, ara) {
     const c = ara || TAM; if (!V.gece) { golge(c); gl.viewport(0, 0, w, h); }
-    const N = V.gece ? 1 : 0; const cp = Math.cos(V.pitch); let f = [-cp * Math.sin(V.yaw), cp * Math.cos(V.yaw), -Math.sin(V.pitch)]; const r = [Math.cos(V.yaw), Math.sin(V.yaw), 0], up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], th = Math.tan(0.31), as = w / h;
+    const N = V.gece ? 1 : 0; const cp = Math.cos(V.pitch); let f = [-cp * Math.sin(V.yaw), cp * Math.cos(V.yaw), -Math.sin(V.pitch)]; const r = [Math.cos(V.yaw), Math.sin(V.yaw), 0], up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], th = Math.tan((V.fov || 0.62) / 2), as = w / h;
     [[0, tL], [1, tD], [2, tG], [3, tR], [4, tS], [5, tN], [6, tI]].forEach(([u, t]) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); });
     const set = (U) => { gl.useProgram(U.p); gl.uniform1f(U.uN, N); gl.uniform3f(U.uEye, M.e[0], M.e[1], M.e[2]); gl.uniform1i(U.uGl, 0); gl.uniform1i(U.uSh, 1); gl.uniform1i(U.uGr, 2); gl.uniform1i(U.uRf, 3); gl.uniform1i(U.uTx, 4); gl.uniform1i(U.uSg, 5); gl.uniform1i(U.uIn, 6); gl.uniformMatrix4fv(U.uLM, false, lm); gl.uniformMatrix4fv(U.uMVP, false, M.mvp); durum(U, c); };
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
     [PM, PF, PI].forEach(set); drawAll([ara ? null : PM, PF, PI], M.mvp);
-    if (!ara && geo.VA && icte(M.e)) { gl.useProgram(PM.p); gl.uniform1f(PM.uIc, 1); gl.uniform3f(PM.uO, O[0], O[1], O[2]); gl.uniform1f(PM.uQ, q); gl.depthFunc(gl.LESS); gl.bindVertexArray(geo.VA); const nc = geo.NC || 0; if (nc) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, nc, gl.UNSIGNED_INT, 0); gl.disable(gl.CULL_FACE); } gl.drawElements(gl.TRIANGLES, geo.I.length - nc, gl.UNSIGNED_INT, nc * 4); gl.uniform1f(PM.uIc, 0); gl.depthFunc(gl.LEQUAL); }
+    if (!ara && geo.VA && icte(M.e))  { gl.useProgram(PM.p); gl.uniform1f(PM.uIc, 1); gl.uniform3f(PM.uO, O[0], O[1], O[2]); gl.uniform1f(PM.uQ, q); gl.depthFunc(gl.LESS); gl.bindVertexArray(geo.VA); const nc = geo.NC || 0; if (nc) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, nc, gl.UNSIGNED_INT, 0); gl.disable(gl.CULL_FACE); } gl.drawElements(gl.TRIANGLES, geo.I.length - nc, gl.UNSIGNED_INT, nc * 4); gl.uniform1f(PM.uIc, 0); gl.depthFunc(gl.LEQUAL); }
     if (ara && c.m.some((x) => x > 0.004)) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1.5, -4); gl.useProgram(PM.p); gl.uniform3f(PM.uO, O[0], O[1], O[2]); gl.uniform1f(PM.uQ, q); gl.bindVertexArray(vaM); gl.drawElements(gl.TRIANGLES, mi.length, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); gl.disable(gl.BLEND); }
     if (c.f[0] >= 40.2) { set(PT); gl.bindVertexArray(vaS); gl.drawArrays(gl.TRIANGLES, 0, sg.length / 8); }
     set(PG); gl.bindVertexArray(vaG); gl.drawElements(gl.TRIANGLES, gi.length, gl.UNSIGNED_INT, 0);
@@ -824,7 +949,7 @@ function kvMimari(gl, sh, m, geo, D) {
     this.isik = N ? () => { durum(PL, c); gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.uMVP, false, M.mvp); gl.uniform1f(PL.uPx, h / th / 2 * 2.2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(vaL); gl.drawArrays(gl.POINTS, 0, lp.length / 8); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); } : null;
     if (!ara && this.isik) this.isik();
     gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); gl.depthFunc(gl.LESS);
-  }, info: { mesh: mi.length / 3, trees: tn, cars: (I.car.length + I.van.length + I.trk.length) / 12 } };
+  }, gz, dolu, info: { mesh: mi.length / 3, trees: tn, cars: (I.car.length + I.van.length + I.trk.length) / 12 } };
 }
 
 function kvCreate(canvas, m, geo, zones) {
@@ -898,7 +1023,7 @@ function kvCreate(canvas, m, geo, zones) {
     const w = canvas.width, h = canvas.height;
     const cp = Math.cos(V.pitch);
     const e = [V.tgt[0] + V.dist * cp * Math.sin(V.yaw), V.tgt[1] - V.dist * cp * Math.cos(V.yaw), V.tgt[2] + V.dist * Math.sin(V.pitch)];
-    const P = kvMat4Persp(0.62, w / Math.max(1, h), 2, 4000);
+    const P = kvMat4Persp(V.fov || 0.62, w / Math.max(1, h), V.yak || 2, 4000);
     return { mvp: kvMul(P, kvMat4Look(e, V.tgt, [0, 0, 1])), e };
   }
   function draw(mode, pass, which) {
@@ -971,6 +1096,7 @@ function kvCreate(canvas, m, geo, zones) {
       if (MIM) cevre(); else if (FAC) FAC.draw();
     } else { draw(0, 0); if (MIM) cevre(); else if (FAC) FAC.draw(); if (V.ghost) { V.pre = false; draw(0, 1); } }
     if (MIM && !V.mim && MIM.isik) MIM.isik();
+    if (GZ) GZ.kare();
     if (api.onFrame) api.onFrame();
     V.lastE = moving || V.lastF ? performance.now() : 0;
     if (V.spinOn && !V.raf) V.raf = requestAnimationFrame(frame);
@@ -1017,8 +1143,11 @@ function kvCreate(canvas, m, geo, zones) {
   }
   // input
   let drag = null, moved = false;
-  const onDown = (e) => { if (V.spinOn) { V.spinOn = false; if (api.onSpinStop) api.onSpinStop(); } drag = { x: e.clientX, y: e.clientY, yaw: V.yaw, pitch: V.pitch, tgt: V.tgt.slice(), pan: e.button === 1 || e.button === 2 || e.shiftKey }; if (e.button === 1) e.preventDefault(); moved = false; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} };
+  let GZ = null;
+  const onLeave = () => { if (GZ) GZ.leave(); };
+  const onDown = (e) => { if (GZ && GZ.down(e)) return; if (V.spinOn) { V.spinOn = false; if (api.onSpinStop) api.onSpinStop(); } drag = { x: e.clientX, y: e.clientY, yaw: V.yaw, pitch: V.pitch, tgt: V.tgt.slice(), pan: e.button === 1 || e.button === 2 || e.shiftKey }; if (e.button === 1) e.preventDefault(); moved = false; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} };
   const onMove = (e) => {
+    if (GZ && GZ.move(e, drag && moved)) return;
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
@@ -1064,11 +1193,13 @@ function kvCreate(canvas, m, geo, zones) {
   })();
   const api = { V, req, resize, pick, setCells, onClickCell: null, destroy: null };
   const onUp = (e) => {
+    if (GZ && GZ.up(e)) return;
+    if (GZ && drag && !moved && e.type === 'pointerup' && e.button === 0 && V.mim) GZ.tap(e);
     const was = drag; drag = null;
     if (was && !moved && e.button === 0 && api.onClickCell && !V.mim && !kvViewer()) api.onClickCell(pick(e.clientX, e.clientY));
   };
   const onWheel = (e) => {
-    e.preventDefault();
+    e.preventDefault(); if (GZ && GZ.wheel(e)) return;
     const nd = Math.max(25, Math.min(1600, V.dist * Math.exp(e.deltaY * 0.0012)));
     const k = nd / V.dist;
     const r0 = canvas.getBoundingClientRect();
@@ -1090,11 +1221,11 @@ function kvCreate(canvas, m, geo, zones) {
   };
   const onAux = (e) => { if (e.button === 1) e.preventDefault(); };
   const onCtx = (e) => e.preventDefault();
-  const onDbl = () => { V.yaw = 2.42; V.pitch = 0.48; V.dist = 600; V.tgt = [186, 140, 18]; req(); };
+  const onDbl = () => { if (GZ && (GZ.aktif() || V.mim)) return; V.yaw = 2.42; V.pitch = 0.48; V.dist = 600; V.tgt = [186, 140, 18]; req(); };
   canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp);
   canvas.addEventListener('wheel', onWheel, { passive: false }); canvas.addEventListener('contextmenu', onCtx); canvas.addEventListener('mousedown', onAux); canvas.addEventListener('auxclick', onAux);
-  canvas.addEventListener('dblclick', onDbl);
+  canvas.addEventListener('dblclick', onDbl); canvas.addEventListener('pointerleave', onLeave);
   let ro = null;
   if (window.ResizeObserver) { ro = new ResizeObserver(resize); ro.observe(canvas); }
   api.destroy = () => {
@@ -1102,7 +1233,7 @@ function kvCreate(canvas, m, geo, zones) {
     canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp);
     canvas.removeEventListener('wheel', onWheel); canvas.removeEventListener('contextmenu', onCtx); canvas.removeEventListener('mousedown', onAux); canvas.removeEventListener('auxclick', onAux);
-    canvas.removeEventListener('dblclick', onDbl);
+    canvas.removeEventListener('dblclick', onDbl); canvas.removeEventListener('pointerleave', onLeave); if (GZ) GZ.destroy();
   };
   // mimari görünüm: veri ilk istendiğinde yüklenir ve kurulur
   api.mimari = (on, gece) => { V.gece = !!gece; if (!on) { V.mim = false; req(); return Promise.resolve(); } V.mim = true; if (MIM) { req(); return Promise.resolve(); }
@@ -1118,6 +1249,7 @@ function kvCreate(canvas, m, geo, zones) {
     return { x: (nx * 0.5 + 0.5) * canvas.clientWidth, y: (0.5 - ny * 0.5) * canvas.clientHeight };
   };
   api.spin = (on) => { V.spinOn = !!on; req(); };
+  try { GZ = kvGez({ gl, sh, m, geo, canvas, V, req, api, mats, mim: () => MIM }); api.GZ = GZ; } catch (e) { GZ = null; if (window.console) console.warn(e); }
   resize();
   return api;
 }
@@ -1256,7 +1388,7 @@ const v = kvCreate(el, this.M, g, KV_ZN.zones);
 if (!v) { this.setState({ err: 'Tarayıcınız 3B Görüntülemeyi (WebGL2) Desteklemiyor' }); return; }
 this.V = v; if ((this.state || {}).mim !== false) v.V.mim = true;
 v.onClickCell = (c) => this._click(c);
-v.onSpinStop = () => this.setState({ spin: false });
+v.onSpinStop = () => this.setState({ spin: false }); v.gzEl = () => { const h = el.parentNode && el.parentNode.querySelector('[data-gz]'); return h ? h.shadowRoot || h.attachShadow({ mode: 'open' }) : null; }; v.onGez = (on) => this.setState({ gez: !!on });
 v.onFrame = () => { if (this._fq) return; this._fq = true; setTimeout(() => { this._fq = false; this.setState({ cam: ((this.state && this.state.cam) || 0) + 1 }); }, 0); };
 this._view();
 this._sync();
@@ -1439,7 +1571,7 @@ return {
 ...rowv,
 visChips, ghostOn: s.ghost ? 'true' : 'false', ghostBg: s.ghost ? '#1B1B1D' : '#FFFFFF', ghostFg: s.ghost ? '#FFFFFF' : '#1B2433', toggleGhost: () => this._set({ ghost: !s.ghost }), explode: s.explode || 0, setExplode: (e) => this._set({ explode: parseFloat(e.target.value) }),
 zLabels, zLines: zLines.map((l) => Object.assign({ c: this._mimOk && s.gece !== false ? '#FFFFFF' : '#1B1B1D' }, l)),
-cvRef: this._cvRef,
+cvRef: this._cvRef, gzVis: s.gez ? 'hidden' : 'visible',
 pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/21bb8d64786561edc048a57dbea6aa0d.webp' : 'assets/1aacafae25ce49ea592bb94cf8c49185.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
 loading: !!s.err || !!s.mimErr || (!s.mim && !s.ready), loadMsg: s.err || (s.mimErr ? 'Tamamlanmış Model Açılamadı' : (s.mimLoad ? '3B Model Yükleniyor…' : '3B Model Yükleniyor…')),
 cpDisp: s.mim ? 'none' : 'flex', insSel: s.mim ? 'false' : 'true', mimSel: s.mim ? 'true' : 'false', insBg: s.mim ? '#1B1B1D' : '#FF6A13', mimBg: s.mim ? '#FF6A13' : '#1B1B1D', bnOn: s.mim ? 'none' : 'block', gcOn: s.mim && s.gece ? 'inline' : 'none', gnOn: s.mim && !s.gece ? 'inline' : 'none',
