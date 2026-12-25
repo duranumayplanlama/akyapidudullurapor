@@ -1192,7 +1192,7 @@ renderVals() {
       put(fx(e)); e.preventDefault(); e.stopPropagation(); });
   };
   o.tlRef = this._tlRef;
-  if (!this._onTlDate) this._onTlDate = (t) => { const end = tlPct(t) >= 98.5, mim = !!(this.state || {}).mim; if (end && !mim) { this._mimA = true; this._mim(true); } else if (!end && mim) { this._mimA = false; this._mim(false); } const on = Math.abs(tlPct(t) - tlPct(Date.now())) >= 0.4; const nt = on ? t : 0; if (nt === this._fcT) return; this._fcT = nt; if (this.V) { if (nt) this.V.setCells(this._fcCells(nt), {}); else { this._fcOff(); this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } } };
+  if (!this._onTlDate) this._onTlDate = (t) => { const end = tlPct(t) >= 98.5, mim = !!(this.state || {}).mim; if (end && !mim) { this._mimA = true; this._mim(true); } else if (!end && mim) { this._mimA = false; this.state = Object.assign({}, this.state, { ghost: true }); this._set({ ghost: true }); this._mim(false); } const on = Math.abs(tlPct(t) - tlPct(Date.now())) >= 0.4; const nt = on ? t : 0; if (nt === this._fcT) return; this._fcT = nt; if (this.V) { if (nt) this.V.setCells(this._fcCells(nt), {}); else { this._fcOff(); this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } } };
   o.fcOn = !!this._fcT && !(this.state || {}).mim; o.legend = (this._fcT ? KV_FC_LEG : KV_NOW_LEG).map((x) => ({ c: x[0], t: x[1], bd: x[2] || '0' }));
   if (this._fcT && this._fcS) {
     o.fcDate = tlFmt(this._fcT);
@@ -1431,7 +1431,7 @@ cvRef: this._cvRef,
 pstSrc: window.matchMedia && window.matchMedia('(max-width: 739px), (min-width: 976px) and (max-width: 1115px)').matches ? 'assets/77ef9302eea72a27ed2c63c0e0b0d441.webp' : 'assets/9710207734edd998d2a48adcdcde043e.webp', pstOp: s.mim && !this._mimOk && !s.err ? '1' : '0',
 loading: !!s.err || !!s.mimErr || (!s.mim && !s.ready), loadMsg: s.err || (s.mimErr ? 'Tamamlanmış Model Açılamadı' : (s.mimLoad ? '3B Model Yükleniyor…' : '3B Model Yükleniyor…')),
 cpDisp: s.mim ? 'none' : 'flex', insSel: s.mim ? 'false' : 'true', mimSel: s.mim ? 'true' : 'false', insBg: s.mim ? '#1B1B1D' : '#FF6A13', mimBg: s.mim ? '#FF6A13' : '#1B1B1D', bnOn: s.mim ? 'none' : 'block', gcOn: s.mim && s.gece ? 'inline' : 'none', gnOn: s.mim && !s.gece ? 'inline' : 'none',
-insGo: () => { if (!s.mim) return; const a = this._mimA; this._mimA = false; this._mim(false); if (a) { this._tlSel = null; this._onTlDate(Date.now()); } },
+insGo: () => { this._mimA = false; this.state = Object.assign({}, this.state || {}, { ghost: true }); this._set({ ghost: true }); if (s.mim) this._mim(false); if (this._fcT || this._tlSel) { this._tlSel = null; this._onTlDate(Date.now()); } },
 mimGo: () => { if (!this.V) { this.setState({ mim: true, gece: true }); return; } if (s.mim) { this._mim(true, !s.gece); return; } this._mim(true); },
 sums, modeChips, blkChips,
 spinBg: s.spin ? '#1B1B1D' : '#FFFFFF', spinFg: s.spin ? '#FFFFFF' : '#1B2433',
